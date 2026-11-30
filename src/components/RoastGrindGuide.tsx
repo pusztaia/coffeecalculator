@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { RoastLevel, GrindSize, ThemeColor } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
-import { getC2Clicks, HONEST_COFFEE_METHODS, calculateThirds } from '../data/brewers';
+import { getC2Clicks, getTempDisplay, HONEST_COFFEE_METHODS, calculateThirds } from '../data/brewers';
 import { Thermometer, Gauge, Disc3, Minus, Plus, AlertTriangle } from 'lucide-react';
 import { sounds } from '../utils/audio';
 
@@ -36,22 +36,6 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   const [userClicks, setUserClicks] = useState<{ key: string; clicks: number } | null>(null);
   const [showAllMethods, setShowAllMethods] = useState(false);
   const customClicks = userClicks?.key === currentKey ? userClicks.clicks : c2Data.recommended;
-
-  // Temperatures based on roast or cold brew
-  const getTempDisplay = (roast: RoastLevel) => {
-    if (isColdBrew) {
-      return lang === 'hu' ? '4–20°C (Hideg / Hűtő)' : '4–20°C (Cold / Fridge)';
-    }
-    let c = '92°C';
-    if (roast === 'light') {
-      c = '94-96°C';
-    } else if (roast === 'medium') {
-      c = '90-93°C';
-    } else if (roast === 'dark') {
-      c = '84-88°C';
-    }
-    return c;
-  };
 
   const grindSizes: { id: GrindSize; label: string; dots: number }[] = [
     { id: 'fine', label: t.fine, dots: 2 },
@@ -101,7 +85,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
             {t.roastLevel} & {t.waterTemp}
           </span>
           <span className={`font-bold px-2 py-0.5 rounded border ${darkMode ? 'bg-zinc-900 text-zinc-200 border-zinc-800' : 'bg-zinc-100 text-zinc-800 border-zinc-200'}`}>
-            {getTempDisplay(roastLevel)}
+            {getTempDisplay(roastLevel, isColdBrew, lang)}
           </span>
         </div>
 

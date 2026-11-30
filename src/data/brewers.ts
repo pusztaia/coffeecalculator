@@ -32,6 +32,15 @@ export const HONEST_COFFEE_METHODS: HonestCoffeeMethod[] = [
   { id: 'steep-release', nameEn: 'Steep-and-release', nameHu: 'Steep-and-release', min: 15, max: 26 },
 ];
 
+export const getTempDisplay = (roast: RoastLevel, isColdBrew: boolean, lang: 'hu' | 'en') =>
+  isColdBrew
+    ? (lang === 'hu' ? '4–20°C (Hideg / Hűtő)' : '4–20°C (Cold / Fridge)')
+    : roast === 'light'
+    ? '94–96°C'
+    : roast === 'medium'
+    ? '90–93°C'
+    : '84–88°C';
+
 export const calculateThirds = (min: number, max: number, roast: RoastLevel = 'medium') => {
   const n = max - min + 1;
   const p1 = Math.round(n / 3);
@@ -199,8 +208,8 @@ export const BREWERS: Brewer[] = [
         nameHu: 'James Hoffmann Mesterfőzete',
         creatorEn: 'James Hoffmann (World Barista Champion)',
         creatorHu: 'James Hoffmann (Világbajnok barista)',
-        descEn: 'Low temperature (80-85°C), Timemore C2: 11 clicks for light roast, 12-14 clicks for medium roast, gentle 30s press.',
-        descHu: 'Alacsonyabb hőfok (80-85°C), Timemore C2: 11 klikk világos, 12-14 klikk közepes pörköléshez, kíméletes lassú lenyomás.',
+        descEn: 'Low temperature (80-85°C), gentle 30s press.',
+        descHu: 'Alacsonyabb hőfok (80-85°C), kíméletes lassú lenyomás.',
         defaultRatio: 18, // 11g to 200g water (approx 1:18.2)
         minRatio: 14,
         maxRatio: 20,
@@ -210,7 +219,7 @@ export const BREWERS: Brewer[] = [
         grindSize: 'medium-fine',
         brewTimeSec: 150,
         steps: [
-          { timeSec: 0, titleEn: 'Rinse & Prep', titleHu: 'Öblítés és Előkészület', descEn: 'Rinse paper filter into cap. Place AeroPress on mug, add 11g coffee (Timemore C2: 11 clicks for light roast, 12-14 clicks for medium roast; C2 = C2 Max).', descHu: 'Nedvesítsd be a szűrőpapírt, tedd a bögrére, önts bele 11g kávét (Timemore C2: 11 klikk világos, 12-14 klikk közepes pörköléshez; C2 = C2 Max).' },
+          { timeSec: 0, titleEn: 'Rinse & Prep', titleHu: 'Öblítés és Előkészület', descEn: 'Rinse paper filter into cap. Place AeroPress on mug, add 11g coffee.', descHu: 'Nedvesítsd be a szűrőpapírt, tedd a bögrére, önts bele 11g kávét.' },
           { timeSec: 10, titleEn: 'Pour Water', titleHu: 'Víz Felöntése', descEn: 'Pour 200g water at ~85°C, ensuring all grounds are saturated.', descHu: 'Önts rá 200g 85°C körüli vizet, hogy minden kávé átnedvesedjen.', waterTarget: 200 },
           { timeSec: 25, titleEn: 'Insert Plunger (Seal)', titleHu: 'Dugattyú behelyezése (Vákuum)', descEn: 'Insert plunger just a few mm to stop coffee dripping through.', descHu: 'Helyezd be a dugattyút pár mm mélyen, hogy a vákuum megfogja a csepegést.' },
           { timeSec: 120, titleEn: 'Gentle Swirl', titleHu: 'Gyengéd Körözés', descEn: 'At 2:00, gently swirl the AeroPress and wait 30s for grounds to settle.', descHu: '2 percnél óvatosan mozgasd körbe az eszközt, hagyd leülepedni 30 mp-ig.' },
@@ -344,7 +353,7 @@ export const BREWERS: Brewer[] = [
         brewTimeSec: 180,
         steps: [
           { timeSec: 0, titleEn: 'Preheat Boiler Water', titleHu: 'Víz Felforralása', descEn: 'Boil water in a kettle. Fill moka base up to safety valve.', descHu: 'Forralj vizet vízforralóban. Töltsd a biztonsági szelep alá a tartályba.', waterTarget: 140 },
-          { timeSec: 30, titleEn: 'Fill Funnel Basket', titleHu: 'Szűrőkosár Töltése', descEn: 'Fill basket with fine coffee (Timemore C2: 11 clicks for light roast, 12-14 clicks for medium roast). Level flat with finger — DO NOT TAMP!', descHu: 'Töltsd meg a kosarat finom őrleménnyel (Timemore C2: 11 klikk világos pörköléshez, 12-14 klikk közepes pörköléshez). Simítsd el egyenesre — NE tömörítsd/tampereld!' },
+          { timeSec: 30, titleEn: 'Fill Funnel Basket', titleHu: 'Szűrőkosár Töltése', descEn: 'Fill basket with fine coffee. Level flat with finger — DO NOT TAMP!', descHu: 'Töltsd meg a kosarat finom őrleménnyel. Simítsd el egyenesre — NE tömörítsd/tampereld!' },
           { timeSec: 60, titleEn: 'Assemble Safely', titleHu: 'Összeszerelés Konyharuhával', descEn: 'Use a towel (base is hot!) to screw the upper chamber tightly.', descHu: 'Használj konyharuhát a forró alsó részhez, és szorosan csavard rá a felsőt.' },
           { timeSec: 90, titleEn: 'Low Heat Extraction', titleHu: 'Kíméletes Melegítés', descEn: 'Place on low/medium-low heat with lid open. Watch the spout.', descHu: 'Tedd alacsony lángra nyitott fedéllel. Figyeld a kifolyócsövet.' },
           { timeSec: 150, titleEn: 'Golden Flow to Crema', titleHu: 'Krémes Folyás', descEn: 'Coffee should flow rich and dark, gradually turning honey-colored.', descHu: 'A kávé sötét, szirupos sugárban indul, majd mézszínűvé válik.' },
@@ -370,7 +379,7 @@ export const BREWERS: Brewer[] = [
         brewTimeSec: 240,
         steps: [
           { timeSec: 0, titleEn: 'Cold Water to Valve', titleHu: 'Hideg Víz a Szelep Alá', descEn: 'Fill boiler with fresh cold filtered water just below the brass valve.', descHu: 'Tölts hideg szűrt vizet a réz biztonsági szelep alsó pereméig.', waterTarget: 145 },
-          { timeSec: 20, titleEn: 'Heaping Coffee Basket', titleHu: 'Laza Kávékúp a Kosárba', descEn: 'Fill the funnel loosely (Timemore C2: 11 clicks for light roast, 12-14 clicks for medium roast), tap sides gently to settle.', descHu: 'Töltsd meg lazán a kosarat (Timemore C2: 11 klikk világos pörköléshez, 12-14 klikk közepes pörköléshez), finoman kocogtasd meg az oldalát.' },
+          { timeSec: 20, titleEn: 'Heaping Coffee Basket', titleHu: 'Laza Kávékúp a Kosárba', descEn: 'Fill the funnel loosely, tap sides gently to settle.', descHu: 'Töltsd meg lazán a kosarat, finoman kocogtasd meg az oldalát.' },
           { timeSec: 40, titleEn: 'Screw Tight', titleHu: 'Szoros Összetekerés', descEn: 'Screw top and bottom together firmly to ensure airtight pressure.', descHu: 'Teker össze szorosan, hogy a gumi megfelelően tömítsen.' },
           { timeSec: 60, titleEn: 'Medium-Low Stovetop', titleHu: 'Közepes Tűzhely', descEn: 'Put on heat. Keep flame within the base diameter.', descHu: 'Helyezd a tűzhelyre, a láng ne érjen túl az alján.' },
           { timeSec: 210, titleEn: 'Listen for Gurgle', titleHu: 'Kotyogás Figyelése', descEn: 'When the classic gurgle sound starts, remove from flame immediately.', descHu: 'Amikor meghallod a klasszikus kotyogó hangot, azonnal zárd el a lángot.' },
@@ -494,7 +503,7 @@ export const BREWERS: Brewer[] = [
         grindSize: 'coarse',
         brewTimeSec: 64800, // 18 hours
         steps: [
-          { timeSec: 0, titleEn: 'Coarse Grind & Dose', titleHu: 'Durva Őrlés & Kimérés', descEn: 'Grind 80g coarsely (Timemore C2: 25-28 clicks). Place in a clean jar or cold brew vessel.', descHu: 'Őrölj 80g kávét durvára (Timemore C2: 25-28 klikk). Tedd tiszta üvegbe vagy cold brew edénybe.' },
+          { timeSec: 0, titleEn: 'Coarse Grind & Dose', titleHu: 'Durva Őrlés & Kimérés', descEn: 'Grind 80g coarsely. Place in a clean jar or cold brew vessel.', descHu: 'Őrölj 80g kávét durvára. Tedd tiszta üvegbe vagy cold brew edénybe.' },
           { timeSec: 30, titleEn: 'Slow Cold Water Pour', titleHu: 'Lassú Hideg Felöntés', descEn: 'Slowly pour 800g fresh cold filtered water over grounds, ensuring all are submerged.', descHu: 'Lassan önts rá 800g friss hideg szűrt vizet, hogy minden kávé átnedvesedjen.', waterTarget: 800 },
           { timeSec: 60, titleEn: 'Gently Stir', titleHu: 'Gyengéd Átkeverés', descEn: 'Stir gently for 30s with a spoon to break up any dry clumps and fully saturate.', descHu: 'Keverd át 30 másodpercig kanállal, hogy ne maradjon száraz csomó.' },
           { timeSec: 120, titleEn: 'Seal & Steep 18h', titleHu: 'Lezárás & 18 Óra Áztatás', descEn: 'Seal jar with airtight lid. Let steep for 18h at room temp (or 24h in the fridge).', descHu: 'Zárd le légmentesen. Hagyd állni szobahőmérsékleten 18 órát (vagy hűtőben 24 órát).' },

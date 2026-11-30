@@ -20,5 +20,4 @@
 
 ## Gotchas
 - `oxlint` config is `.oxlintrc.json` (not `.eslintrc`).
-- `dist/` is committed build output; rebuild after source changes.
 - No automated tests; verify manually in browser.

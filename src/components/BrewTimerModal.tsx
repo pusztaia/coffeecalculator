@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { Recipe, ThemeColor, RoastLevel } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
+import { getTempDisplay } from '../data/brewers';
 import { sounds } from '../utils/audio';
 import { useModal } from '../utils/useModal';
 import confetti from 'canvas-confetti';
@@ -15,6 +16,8 @@ interface BrewTimerModalProps {
   darkMode: boolean;
   lang: 'hu' | 'en';
   onClose: () => void;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
   viewOnly?: boolean;
 }
 
@@ -27,6 +30,8 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   darkMode,
   lang,
   onClose,
+  soundEnabled,
+  onToggleSound,
   viewOnly = false,
 }) => {
   const t = TRANSLATIONS[lang];
@@ -35,20 +40,13 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   const [isRunning, setIsRunning] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(sounds.enabled);
   const [isActiveTimer, setIsActiveTimer] = useState(!viewOnly);
 
   const startRef = useRef(0); // wall-clock start, so the timer stays right when the tab is throttled
   const D = (dark: string, light: string) => (darkMode ? dark : light);
 
   const isColdBrew = recipe.id.includes('cold-brew');
-  const tempDisplay = isColdBrew
-    ? (lang === 'hu' ? '4–20°C (Hideg)' : '4–20°C (Cold)')
-    : roastLevel === 'light'
-    ? '94–96°C'
-    : roastLevel === 'medium'
-    ? '90–93°C'
-    : '84–88°C';
+  const tempDisplay = getTempDisplay(roastLevel, isColdBrew, lang);
 
   const TEMP_RE = /~?85°C|80-85°C|~?90°C|~?92°C|~?95°C|~?98°C/g;
   // No thermometer: boil, then let the kettle cool for roughly this long (thin-walled kettle, ~0.5–1 L)
@@ -59,38 +57,19 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
 
   // Scale any recipe steps dynamically according to the user's dialed coffee and water grams
   const steps = recipe.steps.map((st) => {
-    let titleHu = st.titleHu;
-    let titleEn = st.titleEn;
-    let descHu = st.descHu;
-    let descEn = st.descEn;
-    let waterTarget = st.waterTarget;
-
-    // Scale water target dynamically
-    if (st.waterTarget && recipe.defaultWater) {
-      waterTarget = Math.round(waterGrams * (st.waterTarget / recipe.defaultWater));
-    }
-
-    // Replace hardcoded coffee and water grams in step descriptions
-    const defaultC = recipe.defaultCoffee.toString();
-    const defaultW = recipe.defaultWater.toString();
-
-    descHu = descHu
-      .replace(new RegExp(`${defaultC}g`, 'g'), `${coffeeGrams}g`)
-      .replace(new RegExp(`${defaultW}g`, 'g'), `${waterGrams}g`)
-      .replace(TEMP_RE, tempDisplay);
-
-    descEn = descEn
-      .replace(new RegExp(`${defaultC}g`, 'g'), `${coffeeGrams}g`)
-      .replace(new RegExp(`${defaultW}g`, 'g'), `${waterGrams}g`)
-      .replace(TEMP_RE, tempDisplay);
-
-    titleHu = titleHu
-      .replace(new RegExp(`${defaultC}g`, 'g'), `${coffeeGrams}g`)
-      .replace(new RegExp(`${defaultW}g`, 'g'), `${waterGrams}g`);
-
-    titleEn = titleEn
-      .replace(new RegExp(`${defaultC}g`, 'g'), `${coffeeGrams}g`)
-      .replace(new RegExp(`${defaultW}g`, 'g'), `${waterGrams}g`);
+    const waterTarget = st.waterTarget && recipe.defaultWater
+      ? Math.round(waterGrams * (st.waterTarget / recipe.defaultWater))
+      : st.waterTarget;
+    const scaleGrams = (text: string) =>
+      text.replace(/\b(\d+(?:\.\d+)?)g\b/g, (_, n: string) =>
+        Number(n) === recipe.defaultCoffee
+          ? `${coffeeGrams}g`
+          : `${Math.round(Number(n) * (waterGrams / recipe.defaultWater))}g`
+      );
+    const titleHu = scaleGrams(st.titleHu);
+    const titleEn = scaleGrams(st.titleEn);
+    const descHu = scaleGrams(st.descHu).replace(TEMP_RE, tempDisplay);
+    const descEn = scaleGrams(st.descEn).replace(TEMP_RE, tempDisplay);
 
     return {
       ...st,
@@ -232,12 +211,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => {
-                const next = !soundEnabled;
-                sounds.enabled = next;
-                setSoundEnabled(next);
-                if (next) sounds.playTareBeep();
-              }}
+              onClick={onToggleSound}
               aria-label={soundEnabled ? t.soundOn : t.soundOff}
               title={soundEnabled ? t.soundOn : t.soundOff}
               className={`p-2 rounded-full ${D('bg-zinc-900','bg-zinc-100')} ${D('text-zinc-400','text-zinc-600')} ${D('hover:text-white','hover:text-zinc-900')} ${D('hover:bg-zinc-800','hover:bg-zinc-200')} transition-colors`}
@@ -306,9 +280,9 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                     {lang === 'hu' ? st.descHu : st.descEn}
                   </p>
 
-                  {st.waterTarget && (
+                  {!!st.waterTarget && (
                     <div className={`mt-1 flex items-center gap-1.5 text-[11px] font-mono font-medium p-1.5 rounded-lg ${D('text-blue-400 bg-blue-950/30 border border-blue-900/50', 'text-blue-700 bg-blue-50 border border-blue-200')}`}>
-                      <span className="flex items-center gap-1.5"><Droplet className="w-3.5 h-3.5" aria-hidden="true" />{t.water}: {st.waterTarget}g target</span>
+                      <span className="flex items-center gap-1.5"><Droplet className="w-3.5 h-3.5" aria-hidden="true" />{t.water}: {st.waterTarget}g {lang === 'hu' ? 'cél' : 'target'}</span>
                     </div>
                   )}
                 </div>
@@ -378,9 +352,9 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                   {lang === 'hu' ? currentStep.descHu : currentStep.descEn}
                 </p>
 
-                {currentStep.waterTarget && (
+                {!!currentStep.waterTarget && (
                   <div className={`mt-1 flex items-center gap-1.5 text-xs font-mono font-medium p-2 rounded-lg ${D('text-blue-400 bg-blue-950/30 border border-blue-900/50', 'text-blue-700 bg-blue-50 border border-blue-200')}`}>
-                    <span className="flex items-center gap-1.5"><Droplet className="w-3.5 h-3.5" aria-hidden="true" />{t.water}: {currentStep.waterTarget}g target</span>
+                    <span className="flex items-center gap-1.5"><Droplet className="w-3.5 h-3.5" aria-hidden="true" />{t.water}: {currentStep.waterTarget}g {lang === 'hu' ? 'cél' : 'target'}</span>
                   </div>
                 )}
               </div>

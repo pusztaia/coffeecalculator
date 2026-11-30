@@ -19,18 +19,37 @@ const STRENGTH_RATIOS = {
   filter: { mild: 17.5, balanced: 15.5, strong: 13.5, concentrate: 8 },
 } satisfies Record<string, Record<Strength, number>>;
 
+const formatBrewTime = (sec: number) => (sec >= 3600 ? `${Math.round(sec / 3600)}h` : `${sec}s`);
+
 const MOKA_BREWER = BREWERS.find((b) => b.id === 'moka-pot')!;
 const COLD_BREW_BREWER = BREWERS.find((b) => b.id === 'cold-brew')!;
 
 export default function App() {
   // Application Settings
-  const [settings, setSettings] = useState<AppSettings>({
-    volumeUnit: 'g',
-    soundEnabled: true,
-    themeColor: 'amber',
-    darkMode: false,
-    lang: 'hu', // Default to Hungarian as requested, toggleable anytime
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    const defaults: AppSettings = { volumeUnit: 'g', soundEnabled: true, themeColor: 'amber', darkMode: false, lang: 'hu' };
+    try {
+      return { ...defaults, ...JSON.parse(localStorage.getItem('settings') ?? '{}') };
+    } catch {
+      return defaults;
+    }
   });
+
+  useEffect(() => {
+    sounds.enabled = settings.soundEnabled;
+    try {
+      localStorage.setItem('settings', JSON.stringify(settings));
+    } catch {
+      // private mode or storage blocked: settings just won't persist
+    }
+  }, [settings]);
+
+  const toggleSound = () => {
+    const next = !settings.soundEnabled;
+    sounds.enabled = next;
+    setSettings((s) => ({ ...s, soundEnabled: next }));
+    if (next) sounds.playTareBeep();
+  };
 
   // Current Brewer and Recipe (Default to AeroPress or Moka Pot)
   const [currentBrewer, setCurrentBrewer] = useState<Brewer>(BREWERS[0]); // AeroPress
@@ -303,12 +322,7 @@ export default function App() {
             {/* Sound Toggle */}
             <button
               type="button"
-              onClick={() => {
-                const next = !settings.soundEnabled;
-                sounds.enabled = next;
-                setSettings((s) => ({ ...s, soundEnabled: next }));
-                if (next) sounds.playTareBeep();
-              }}
+              onClick={toggleSound}
               className={`min-h-11 min-w-11 flex items-center justify-center p-1.5 rounded-xl border transition-colors cursor-pointer ${
                 settings.darkMode
                   ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-800 text-zinc-400 hover:text-white'
@@ -348,65 +362,32 @@ export default function App() {
         <div className={`grid grid-cols-4 gap-1 p-1 rounded-2xl border transition-colors ${
           settings.darkMode ? 'bg-zinc-950/80 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
         }`}>
-          {/* AeroPress Tab */}
-          <button
-            type="button"
-            onClick={() => handleSelectBrewer(BREWERS[0])}
-            className={`py-2 px-1 rounded-xl font-mono text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
-              currentBrewer.id === 'aeropress'
-                ? settings.darkMode
-                  ? 'bg-zinc-900 text-amber-400 border-amber-500/40 shadow-sm'
-                  : 'bg-amber-50 text-amber-900 border-amber-400/80 shadow-sm'
-                : settings.darkMode
-                  ? 'text-zinc-400 hover:text-zinc-200 border-transparent hover:bg-zinc-900/40'
-                  : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100'
-            }`}
-          >
-            <span className="truncate max-w-full">AeroPress</span>
-            <span className="text-[10px] font-normal opacity-70">1:15</span>
-          </button>
-
-          {/* Moka Pot / Kotyogós Tab */}
-          <button
-            type="button"
-            onClick={() => handleSelectBrewer(MOKA_BREWER)}
-            className={`py-2 px-1 rounded-xl font-mono text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
-              currentBrewer.id === 'moka-pot'
-                ? settings.darkMode
-                  ? 'bg-zinc-900 text-amber-400 border-amber-500/40 shadow-sm'
-                  : 'bg-amber-50 text-amber-900 border-amber-400/80 shadow-sm'
-                : settings.darkMode
-                  ? 'text-zinc-400 hover:text-zinc-200 border-transparent hover:bg-zinc-900/40'
-                  : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100'
-            }`}
-          >
-            <span className="flex items-center gap-1 truncate max-w-full">
-              <Flame className="w-3 h-3 text-amber-500 flex-shrink-0" />
-              <span>{settings.lang === 'hu' ? 'Kotyogós' : 'Moka'}</span>
-            </span>
-            <span className="text-[10px] font-normal opacity-70">1:8.5</span>
-          </button>
-
-          {/* Cold Brew Tab */}
-          <button
-            type="button"
-            onClick={() => handleSelectBrewer(COLD_BREW_BREWER)}
-            className={`py-2 px-1 rounded-xl font-mono text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
-              currentBrewer.id === 'cold-brew'
-                ? settings.darkMode
-                  ? 'bg-zinc-900 text-amber-400 border-amber-500/40 shadow-sm'
-                  : 'bg-amber-50 text-amber-900 border-amber-400/80 shadow-sm'
-                : settings.darkMode
-                  ? 'text-zinc-400 hover:text-zinc-200 border-transparent hover:bg-zinc-900/40'
-                  : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100'
-            }`}
-          >
-            <span className="flex items-center gap-1 truncate max-w-full">
-              <Snowflake className="w-3 h-3 text-amber-500 flex-shrink-0" />
-              <span>ColdBrew</span>
-            </span>
-            <span className="text-[10px] font-normal opacity-70">1:10</span>
-          </button>
+          {([
+            { brewer: BREWERS[0], label: 'AeroPress', icon: null, ratio: '1:15' },
+            { brewer: MOKA_BREWER, label: settings.lang === 'hu' ? 'Kotyogós' : 'Moka', icon: Flame, ratio: '1:8.5' },
+            { brewer: COLD_BREW_BREWER, label: 'ColdBrew', icon: Snowflake, ratio: '1:10' },
+          ] as const).map(({ brewer, label, icon: Icon, ratio: tabRatio }) => (
+            <button
+              key={brewer.id}
+              type="button"
+              onClick={() => handleSelectBrewer(brewer)}
+              className={`py-2 px-1 rounded-xl font-mono text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
+                currentBrewer.id === brewer.id
+                  ? settings.darkMode
+                    ? 'bg-zinc-900 text-amber-400 border-amber-500/40 shadow-sm'
+                    : 'bg-amber-50 text-amber-900 border-amber-400/80 shadow-sm'
+                  : settings.darkMode
+                    ? 'text-zinc-400 hover:text-zinc-200 border-transparent hover:bg-zinc-900/40'
+                    : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100'
+              }`}
+            >
+              <span className="flex items-center gap-1 truncate max-w-full">
+                {Icon && <Icon className="w-3 h-3 text-amber-500 flex-shrink-0" />}
+                <span>{label}</span>
+              </span>
+              <span className="text-[10px] font-normal opacity-70">{tabRatio}</span>
+            </button>
+          ))}
 
           {/* More Brewers Dropdown Button */}
           <button
@@ -463,7 +444,7 @@ export default function App() {
                 )}
               </div>
               <p className={`text-[11px] truncate font-mono mt-0.5 ${settings.darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                {currentRecipe.creatorEn} • {currentRecipe.brewTimeSec >= 3600 ? `${Math.round(currentRecipe.brewTimeSec / 3600)}h` : `${currentRecipe.brewTimeSec}s`}
+                {currentRecipe.creatorEn} • {formatBrewTime(currentRecipe.brewTimeSec)}
               </p>
             </div>
           </button>
@@ -577,7 +558,7 @@ export default function App() {
         >
           <Play className="w-5 h-5 fill-current" />
           <span>
-            {t.startTimer} ({currentRecipe.brewTimeSec >= 3600 ? `${Math.round(currentRecipe.brewTimeSec / 3600)}h` : `${currentRecipe.brewTimeSec}s`})
+            {t.startTimer} ({formatBrewTime(currentRecipe.brewTimeSec)})
           </span>
         </button>
 
@@ -604,6 +585,8 @@ export default function App() {
           themeColor={settings.themeColor}
           lang={settings.lang}
           viewOnly={timerViewOnly}
+          soundEnabled={settings.soundEnabled}
+          onToggleSound={toggleSound}
           onClose={() => setShowTimer(false)}
         />
       )}
@@ -612,6 +595,7 @@ export default function App() {
         <SettingsModal
           settings={settings}
           onUpdateSettings={(newSet) => setSettings((s) => ({ ...s, ...newSet }))}
+          onToggleSound={toggleSound}
           onClose={() => setShowSettings(false)}
         />
       )}
