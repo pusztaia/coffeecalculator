@@ -3,18 +3,19 @@ import type { AppSettings, ThemeColor } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
 import { useModal } from '../utils/useModal';
 import { X, Volume2, VolumeX, Moon, Sun, Globe, Settings as SettingsIcon } from 'lucide-react';
-import { sounds } from '../utils/audio';
 
 interface SettingsModalProps {
   settings: AppSettings;
   onUpdateSettings: (newSettings: Partial<AppSettings>) => void;
   onClose: () => void;
+  onToggleSound: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   settings,
   onUpdateSettings,
   onClose,
+  onToggleSound,
 }) => {
   const t = TRANSLATIONS[settings.lang];
   const dialogRef = useModal(onClose);
@@ -143,12 +144,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => {
-              const next = !settings.soundEnabled;
-              sounds.enabled = next;
-              onUpdateSettings({ soundEnabled: next });
-              if (next) sounds.playTareBeep();
-            }}
+            onClick={onToggleSound}
             className={`px-3 py-1 rounded-lg border font-bold transition-all ${
               settings.soundEnabled
                 ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700/60 text-emerald-700 dark:text-emerald-300'
