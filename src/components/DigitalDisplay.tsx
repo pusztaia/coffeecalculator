@@ -12,7 +12,6 @@ interface DigitalDisplayProps {
   onSwap: () => void;
   themeColor: ThemeColor;
   volumeUnit: VolumeUnit;
-  darkMode: boolean;
   lang: 'hu' | 'en';
 }
 
@@ -25,7 +24,6 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
   onSwap,
   themeColor,
   volumeUnit,
-  darkMode,
   lang,
 }) => {
   const t = TRANSLATIONS[lang];
@@ -38,7 +36,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
           glow: 'text-amber-400 [text-shadow:0_0_12px_rgba(245,158,11,0.55)]',
           dim: 'text-amber-950/40 dark:text-amber-500/20',
           borderActive: 'border-amber-500/60 ring-2 ring-amber-500/30 bg-amber-500/5',
-          borderInactive: 'border-zinc-800/60 hover:border-zinc-700 bg-zinc-950/40',
+          borderInactive: 'border-white/5 hover:border-white/15 bg-white/[0.03]',
           badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
           accent: 'text-amber-400',
         };
@@ -47,7 +45,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
           glow: 'text-emerald-400 [text-shadow:0_0_12px_rgba(16,185,129,0.55)]',
           dim: 'text-emerald-950/40 dark:text-emerald-500/20',
           borderActive: 'border-emerald-500/60 ring-2 ring-emerald-500/30 bg-emerald-500/5',
-          borderInactive: 'border-zinc-800/60 hover:border-zinc-700 bg-zinc-950/40',
+          borderInactive: 'border-white/5 hover:border-white/15 bg-white/[0.03]',
           badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
           accent: 'text-emerald-400',
         };
@@ -57,7 +55,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
           glow: 'text-zinc-100 [text-shadow:0_0_10px_rgba(255,255,255,0.45)]',
           dim: 'text-zinc-800/40 dark:text-zinc-600/20',
           borderActive: 'border-zinc-300/60 ring-2 ring-zinc-400/30 bg-zinc-500/5',
-          borderInactive: 'border-zinc-800/60 hover:border-zinc-700 bg-zinc-950/40',
+          borderInactive: 'border-white/5 hover:border-white/15 bg-white/[0.03]',
           badge: 'bg-zinc-700/40 text-zinc-200 border-zinc-600/40',
           accent: 'text-zinc-200',
         };
@@ -72,29 +70,20 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
     return val;
   };
 
-  const containerClass = darkMode
-    ? 'bg-zinc-950 border-zinc-800/80 shadow-2xl'
-    : 'bg-zinc-950 border-zinc-700/80 shadow-xl ring-2 ring-zinc-300';
+  const heroTint = themeColor === 'amber' ? 'text-amber-500' : themeColor === 'emerald' ? 'text-emerald-500' : 'text-zinc-400';
 
   return (
-    <div className={`w-full relative rounded-2xl p-3 sm:p-4 border ${containerClass}`}>
+    <div className={`hero w-full relative rounded-3xl p-3 sm:p-4 border ${heroTint}`}>
       {/* Scale header bar: TARE / LED dots / Status */}
-      <div className="flex items-center justify-between pb-2 mb-2 border-b border-zinc-800/60 text-xs tracking-widest text-zinc-500 font-mono">
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.6)]" />
-          <span className="font-semibold text-zinc-400">SCALE ON</span>
-          <span className="text-xs text-zinc-500">| NET</span>
-        </div>
+      <div className="flex items-center justify-between pb-2 mb-2 text-xs tracking-widest text-zinc-500 font-mono">
+        <span className="font-semibold text-zinc-300">1 : {ratio.toFixed(1)}</span>
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono tracking-wider text-zinc-400">
-            RATIO 1:{ratio.toFixed(1)}
-          </span>
           <button
             type="button"
             onClick={onSwap}
             title={t.swap}
             aria-label={t.swap}
-            className="flex items-center gap-1 px-2.5 py-1 min-h-[32px] rounded-md bg-zinc-900 border border-zinc-700/60 text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors active:scale-95 text-xs focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
+            className="flex items-center gap-1 px-2.5 py-1 min-h-[32px] rounded-full bg-white/10 border border-white/10 text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors active:scale-95 text-xs focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
           >
             <ArrowLeftRight className="w-3.5 h-3.5" />
             <span className="font-medium">{t.swap}</span>
@@ -110,7 +99,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
           onClick={() => onSelectField('coffee')}
           aria-pressed={activeField === 'coffee'}
           aria-label={`${t.coffee}: ${formatDisplay(coffeeValue)} g`}
-          className={`flex flex-col text-left p-3 rounded-xl border transition-all duration-200 cursor-pointer relative overflow-hidden group focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
+          className={`flex flex-col text-left p-3 rounded-2xl border transition-all duration-200 cursor-pointer relative overflow-hidden group focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
             activeField === 'coffee' ? styles.borderActive : styles.borderInactive
           }`}
         >
@@ -129,7 +118,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
 
           <div className="mt-1 flex items-baseline justify-end overflow-hidden font-mono">
             <span
-              className={`text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight transition-all duration-150 tabular-nums ${
+              className={`text-5xl font-bold tracking-tighter transition-all duration-150 tabular-nums ${
                 activeField === 'coffee' ? styles.glow : 'text-zinc-300 group-hover:text-zinc-100'
               }`}
             >
@@ -147,7 +136,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
           onClick={() => onSelectField('water')}
           aria-pressed={activeField === 'water'}
           aria-label={`${t.water}: ${formatDisplay(waterValue)} ${volumeUnit}`}
-          className={`flex flex-col text-left p-3 rounded-xl border transition-all duration-200 cursor-pointer relative overflow-hidden group focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
+          className={`flex flex-col text-left p-3 rounded-2xl border transition-all duration-200 cursor-pointer relative overflow-hidden group focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
             activeField === 'water' ? styles.borderActive : styles.borderInactive
           }`}
         >
@@ -166,7 +155,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
 
           <div className="mt-1 flex items-baseline justify-end overflow-hidden font-mono">
             <span
-              className={`text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight transition-all duration-150 tabular-nums ${
+              className={`text-5xl font-bold tracking-tighter transition-all duration-150 tabular-nums ${
                 activeField === 'water' ? styles.glow : 'text-zinc-300 group-hover:text-zinc-100'
               }`}
             >
@@ -177,13 +166,6 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
             </span>
           </div>
         </button>
-      </div>
-
-      {/* Subtle indicator bar for currently active field */}
-      <div className="mt-2.5 pt-2 border-t border-zinc-900 flex items-center justify-end text-xs font-mono text-zinc-500">
-        <span className="text-zinc-500 text-xs uppercase tracking-wider">
-          {activeField === 'coffee' ? t.coffee : t.water} {t.activeField}
-        </span>
       </div>
     </div>
   );

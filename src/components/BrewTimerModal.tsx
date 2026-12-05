@@ -312,7 +312,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                 seek(0);
                 setIsRunning(true);
               }}
-              className="w-full mt-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-mono font-bold text-sm shadow-xl flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all"
+              className="cta w-full mt-1 min-h-14 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>{t.startTimer}</span>
@@ -397,9 +397,9 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
               <button
                 type="button"
                 onClick={toggleRun}
-                className={`col-span-2 py-3 px-4 rounded-2xl font-mono font-bold text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer ${
+                className={`col-span-2 py-3 px-4 rounded-full font-mono font-bold text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer ${
                   isRunning
-                    ? 'bg-amber-600 hover:bg-amber-500 text-zinc-950'
+                    ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950'
                     : 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950'
                 }`}
               >
@@ -411,7 +411,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                 ) : (
                   <>
                     <Play className="w-5 h-5 fill-current" />
-                    <span>{elapsedSec > 0 ? t.resume : t.startTimer}</span>
+                    <span>{elapsedSec > 0 ? t.resume : lang === 'hu' ? 'Indítás' : 'Start'}</span>
                   </>
                 )}
               </button>

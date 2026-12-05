@@ -74,7 +74,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   };
 
   return (
-    <div className={`w-full rounded-2xl border p-3.5 flex flex-col gap-3.5 font-mono text-xs transition-colors duration-200 ${cardBg}`}>
+    <div className={`card w-full rounded-3xl border p-3.5 flex flex-col gap-3.5 font-mono text-xs transition-colors duration-200 ${cardBg}`}>
       {/* 1. Roast Level selection & recommended water temperature */}
       <div>
         <div className="flex items-center justify-between mb-2">
