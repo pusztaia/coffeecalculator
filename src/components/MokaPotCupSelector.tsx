@@ -41,7 +41,7 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
   const tipBoxBg = darkMode ? 'bg-zinc-900/40 border-zinc-800/40 text-zinc-400' : 'bg-amber-50/60 border-amber-200 text-amber-900';
 
   return (
-    <div className={`w-full rounded-2xl border p-3.5 flex flex-col gap-3 transition-colors duration-200 ${cardBg}`}>
+    <div className={`card w-full rounded-3xl border p-3.5 flex flex-col gap-3 transition-colors duration-200 ${cardBg}`}>
       <div className="flex items-center justify-between">
         <div className={`flex items-center gap-1.5 text-xs font-mono font-medium ${darkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>
           <Flame className="w-4 h-4 text-amber-500" />

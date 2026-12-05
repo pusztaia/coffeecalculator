@@ -237,19 +237,12 @@ export default function App() {
     <div className={`min-h-screen w-full flex flex-col items-center justify-start p-3 sm:p-5 selection:bg-amber-500 selection:text-black font-sans antialiased transition-colors duration-200 ${
       settings.darkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-100 text-zinc-900'
     }`}>
-      {/* Background ambient scale glow */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div
-          className={`absolute -top-32 left-1/2 -translate-x-1/2 w-[550px] h-[550px] opacity-15 transition-colors duration-700 ${
-            settings.themeColor === 'amber'
-              ? 'text-amber-500'
-              : settings.themeColor === 'emerald'
-              ? 'text-emerald-500'
-              : 'text-zinc-200'
-          }`}
-          style={{ background: 'radial-gradient(closest-side, currentColor, transparent)' }}
-        />
-      </div>
+      <div
+        aria-hidden="true"
+        className={`aurora fixed inset-0 pointer-events-none z-0 ${
+          settings.themeColor === 'amber' ? 'text-amber-500' : settings.themeColor === 'emerald' ? 'text-emerald-500' : 'text-zinc-400'
+        }`}
+      />
 
       <div className="w-full max-w-lg z-10 flex flex-col gap-3.5">
         {/* Top App Header / Scale Brand */}
@@ -263,18 +256,10 @@ export default function App() {
               width={32}
               height={32}
             />
-            <div className="min-w-0">
-              <h1 className={`truncate text-sm font-extrabold font-mono tracking-tight leading-none ${
-                settings.darkMode ? 'text-zinc-100' : 'text-zinc-900'
-              }`}>
-                CoffeeCalculator
-              </h1>
-              <p className={`truncate text-[10px] font-mono mt-0.5 leading-none ${
-                settings.darkMode ? 'text-zinc-500' : 'text-zinc-500'
-              }`}>
-                {t.appTitle}
-              </p>
-            </div>
+            <h1 className="min-w-0 text-[15px] font-bold tracking-tight leading-[1.05]">
+              Coffee<br />
+              <span className="text-amber-500">Calculator</span>
+            </h1>
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -354,7 +339,7 @@ export default function App() {
         </header>
 
         {/* Primary Brewer Switcher Tabs: Focused on AeroPress, Moka Pot & Cold Brew */}
-        <div className={`grid grid-cols-4 gap-1 p-1 rounded-2xl border transition-colors ${
+        <div className={`card grid grid-cols-4 gap-1 p-1.5 rounded-3xl border ${
           settings.darkMode ? 'bg-zinc-950/80 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
         }`}>
           {([
@@ -369,15 +354,15 @@ export default function App() {
               className={`py-2 px-1 rounded-xl font-mono text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
                 currentBrewer.id === brewer.id
                   ? settings.darkMode
-                    ? 'bg-zinc-900 text-amber-400 border-amber-500/40 shadow-sm'
-                    : 'bg-amber-50 text-amber-900 border-amber-400/80 shadow-sm'
+                    ? 'bg-amber-400 text-zinc-950 border-amber-300'
+                    : 'bg-zinc-900 text-white border-zinc-900 shadow-sm'
                   : settings.darkMode
                     ? 'text-zinc-400 hover:text-zinc-200 border-transparent hover:bg-zinc-900/40'
                     : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100'
               }`}
             >
               <span className="flex items-center gap-1 truncate max-w-full">
-                {Icon && <Icon className="w-3 h-3 text-amber-500 flex-shrink-0" />}
+                {Icon && <Icon className="w-3 h-3 flex-shrink-0" />}
                 <span>{label}</span>
               </span>
               <span className="text-[10px] font-normal opacity-70">{tabRatio}</span>
@@ -391,8 +376,8 @@ export default function App() {
             className={`py-2 px-1 rounded-xl font-mono text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
               currentBrewer.id !== 'aeropress' && currentBrewer.id !== 'moka-pot' && currentBrewer.id !== 'cold-brew'
                 ? settings.darkMode
-                  ? 'bg-zinc-900 text-amber-400 border-amber-500/40'
-                  : 'bg-amber-50 text-amber-900 border-amber-400/80 shadow-sm'
+                  ? 'bg-amber-400 text-zinc-950 border-amber-300'
+                  : 'bg-zinc-900 text-white border-zinc-900 shadow-sm'
                 : settings.darkMode
                   ? 'text-zinc-400 hover:text-zinc-200 border-transparent hover:bg-zinc-900/40'
                   : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100'
@@ -409,7 +394,7 @@ export default function App() {
         </div>
 
         {/* Selected Brewer & Recipe Banner Card */}
-        <div className={`w-full rounded-2xl border p-3.5 flex items-center justify-between gap-3 shadow-sm transition-colors ${
+        <div className={`card w-full rounded-3xl border p-3.5 flex items-center justify-between gap-3 ${
           settings.darkMode ? 'bg-zinc-950/70 border-zinc-800/80 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
         }`}>
           <button
@@ -428,18 +413,12 @@ export default function App() {
               <BrewerArtwork brewerId={currentBrewer.id} themeColor={settings.themeColor} size={46} />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h2 className="text-sm sm:text-base font-bold truncate">
-                  {settings.lang === 'hu' ? currentRecipe.nameHu : currentRecipe.nameEn}
-                </h2>
-                {currentRecipe.tag && (
-                  <span className="text-[11px] px-1.5 py-0.2 rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-mono font-semibold">
-                    {currentRecipe.tag}
-                  </span>
-                )}
-              </div>
-              <p className={`text-[11px] truncate font-mono mt-0.5 ${settings.darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                {settings.lang === 'hu' ? currentRecipe.creatorHu : currentRecipe.creatorEn} • {formatBrewTime(currentRecipe.brewTimeSec)}
+              <h2 className="text-base font-bold leading-tight">
+                {settings.lang === 'hu' ? currentRecipe.nameHu : currentRecipe.nameEn}
+              </h2>
+              <p className={`text-[11px] truncate mt-1 ${settings.darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                {currentRecipe.tag && <span className="font-semibold text-amber-600 dark:text-amber-400">{currentRecipe.tag} · </span>}
+                {formatBrewTime(currentRecipe.brewTimeSec)} · {settings.lang === 'hu' ? currentRecipe.creatorHu : currentRecipe.creatorEn}
               </p>
             </div>
           </button>
@@ -447,7 +426,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowBrewerPicker(true)}
-            className={`flex-shrink-0 px-2.5 py-1.5 rounded-xl border text-[11px] font-mono transition-colors ${
+            className={`card flex-shrink-0 min-h-11 px-3 rounded-full border text-[11px] font-semibold ${
               settings.darkMode
                 ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-800 text-zinc-300 hover:text-white'
                 : 'bg-zinc-100 hover:bg-zinc-200 border-zinc-200 text-zinc-800'
@@ -482,7 +461,6 @@ export default function App() {
           onSwap={handleSwap}
           themeColor={settings.themeColor}
           volumeUnit={settings.volumeUnit}
-          darkMode={settings.darkMode}
           lang={settings.lang}
         />
 
@@ -497,7 +475,7 @@ export default function App() {
                 type="button"
                 onClick={() => handleSetStrength(str)}
                 aria-pressed={isSelected}
-                className={`py-2 px-1 rounded-xl border active:scale-95 transition-all text-center cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
+                className={`card py-2.5 px-1 rounded-2xl border active:scale-95 transition-all text-center cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
                   isSelected
                     ? settings.darkMode
                       ? 'bg-zinc-900 border-amber-500/80 text-amber-400 font-bold shadow-md shadow-amber-500/10 ring-1 ring-amber-500/40'
@@ -550,7 +528,7 @@ export default function App() {
             setTimerViewOnly(false);
             setShowTimer(true);
           }}
-          className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-mono font-bold text-sm sm:text-base shadow-xl shadow-amber-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="cta w-full min-h-14 px-5 rounded-full font-bold text-sm sm:text-base tracking-wide active:scale-[0.98] transition-transform flex items-center justify-center gap-2 cursor-pointer"
         >
           <Play className="w-5 h-5 fill-current" />
           <span>

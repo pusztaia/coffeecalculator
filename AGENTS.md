@@ -14,7 +14,7 @@
 ## Conventions
 - TypeScript strict app config (`tsconfig.app.json`).
 - No comments in code unless asked.
-- Fonts: Outfit (display) + Work Sans (body) loaded from Google Fonts in `index.html`.
+- Font: Space Grotesk, loaded from Google Fonts in `index.html`. Shared surfaces: `.card`, `.hero`, `.cta` in `src/index.css`.
 - Dark mode via `.dark` class on root.
 - Reduced-motion handled in `src/index.css`.
 
