@@ -13,6 +13,7 @@ interface KeypadProps {
   themeColor: ThemeColor;
   darkMode: boolean;
   ratio: number;
+  lang: 'hu' | 'en';
 }
 
 export const Keypad: React.FC<KeypadProps> = ({
@@ -25,7 +26,10 @@ export const Keypad: React.FC<KeypadProps> = ({
   themeColor,
   darkMode,
   ratio,
+  lang,
 }) => {
+  const tr = (hu: string, en: string) => (lang === 'hu' ? hu : en);
+
   const handleKey = (action: () => void) => {
     sounds.playKeyClick();
     action();
@@ -81,8 +85,8 @@ export const Keypad: React.FC<KeypadProps> = ({
             type="button"
             onClick={() => handleKey(() => onNudgeRatio(-0.5))}
             className={`flex items-center gap-0.5 px-2.5 py-1 rounded-lg border active:scale-95 transition-all ${nudgeBtnClass}`}
-            title="Nudge ratio down (stronger)"
-            aria-label="Nudge ratio down (stronger)"
+            title={tr('Arány csökkentése (erősebb)', 'Nudge ratio down (stronger)')}
+            aria-label={tr('Arány csökkentése (erősebb)', 'Nudge ratio down (stronger)')}
           >
             <Minus className="w-3.5 h-3.5" />
             <span>0.5</span>
@@ -91,8 +95,8 @@ export const Keypad: React.FC<KeypadProps> = ({
             type="button"
             onClick={() => handleKey(() => onNudgeRatio(0.5))}
             className={`flex items-center gap-0.5 px-2.5 py-1 rounded-lg border active:scale-95 transition-all ${nudgeBtnClass}`}
-            title="Nudge ratio up (milder)"
-            aria-label="Nudge ratio up (milder)"
+            title={tr('Arány növelése (lágyabb)', 'Nudge ratio up (milder)')}
+            aria-label={tr('Arány növelése (lágyabb)', 'Nudge ratio up (milder)')}
           >
             <Plus className="w-3.5 h-3.5" />
             <span>0.5</span>
@@ -128,8 +132,8 @@ export const Keypad: React.FC<KeypadProps> = ({
           type="button"
           onClick={() => handleKey(onClear)}
           className={`${funcKeyClass} ${accentClass}`}
-          title="All Clear"
-          aria-label="All Clear"
+          title={tr('Minden törlése', 'All Clear')}
+          aria-label={tr('Minden törlése', 'All Clear')}
         >
           <span className="font-bold tracking-wider">AC</span>
         </button>
@@ -160,8 +164,8 @@ export const Keypad: React.FC<KeypadProps> = ({
           type="button"
           onClick={() => handleKey(onBackspace)}
           className={funcKeyClass}
-          title="Backspace"
-          aria-label="Backspace"
+          title={tr('Utolsó számjegy törlése', 'Backspace')}
+          aria-label={tr('Utolsó számjegy törlése', 'Backspace')}
         >
           <Delete className="w-6 h-6" />
         </button>
@@ -192,8 +196,8 @@ export const Keypad: React.FC<KeypadProps> = ({
           type="button"
           onClick={() => handleKey(onSwap)}
           className={`${funcKeyClass} ${darkMode ? 'text-zinc-300 hover:text-white' : 'text-zinc-700 hover:text-zinc-950'}`}
-          title="Swap Coffee / Water"
-          aria-label="Swap Coffee / Water"
+          title={tr('Kávé / víz csere', 'Swap Coffee / Water')}
+          aria-label={tr('Kávé / víz csere', 'Swap Coffee / Water')}
         >
           <ArrowLeftRight className="w-5 h-5" />
         </button>
@@ -224,8 +228,8 @@ export const Keypad: React.FC<KeypadProps> = ({
           type="button"
           onClick={() => handleKey(onClear)}
           className={funcKeyClass}
-          title="Tare / Reset"
-          aria-label="Tare / Reset"
+          title={tr('Nullázás', 'Tare / Reset')}
+          aria-label={tr('Nullázás', 'Tare / Reset')}
         >
           <RotateCcw className="w-5 h-5" />
         </button>

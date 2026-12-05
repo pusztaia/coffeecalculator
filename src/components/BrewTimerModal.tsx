@@ -36,13 +36,24 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
 }) => {
   const t = TRANSLATIONS[lang];
   const dialogRef = useModal(onClose);
-  const [elapsedSec, setElapsedSec] = useState(0);
-  const [isRunning, setIsRunning] = useState(false);
+  const totalBrewSec = recipe.brewTimeSec || 180;
+  const keepsRunning = totalBrewSec >= 3600;
+  const storeKey = `coffeecalc-timer-${recipe.id}`;
+  const [saved] = useState(() => {
+    try {
+      const start = keepsRunning ? Number(localStorage.getItem(storeKey)) || 0 : 0;
+      return { start, elapsed: start ? Math.min(totalBrewSec, Math.floor((Date.now() - start) / 1000)) : 0 };
+    } catch {
+      return { start: 0, elapsed: 0 };
+    }
+  });
+  const [elapsedSec, setElapsedSec] = useState(saved.elapsed);
+  const [isRunning, setIsRunning] = useState(saved.start > 0);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [isActiveTimer, setIsActiveTimer] = useState(!viewOnly);
+  const [isActiveTimer, setIsActiveTimer] = useState(!viewOnly || saved.start > 0);
 
-  const startRef = useRef(0); // wall-clock start, so the timer stays right when the tab is throttled
+  const startRef = useRef(saved.start); // wall-clock start, so the timer stays right when the tab is throttled
   const D = (dark: string, light: string) => (darkMode ? dark : light);
 
   const isColdBrew = recipe.id.includes('cold-brew');
@@ -74,7 +85,6 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
       descEn,
     };
   });
-  const totalBrewSec = recipe.brewTimeSec || 180;
 
   // Track active step based on elapsed seconds
   useEffect(() => {
@@ -111,6 +121,16 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
     }, 250);
     return () => clearInterval(id);
   }, [isRunning]);
+
+  useEffect(() => {
+    if (!keepsRunning) return;
+    try {
+      if (isRunning) localStorage.setItem(storeKey, String(startRef.current));
+      else localStorage.removeItem(storeKey);
+    } catch {
+      return;
+    }
+  }, [isRunning, elapsedSec, keepsRunning, storeKey]);
 
   const seek = (sec: number) => {
     startRef.current = Date.now() - sec * 1000;
@@ -177,7 +197,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
     switch (themeColor) {
       case 'amber': return 'text-amber-400 [text-shadow:0_0_15px_rgba(245,158,11,0.6)]';
       case 'emerald': return 'text-emerald-400 [text-shadow:0_0_15px_rgba(16,185,129,0.6)]';
-      case 'white': default: return 'text-zinc-100 [text-shadow:0_0_15px_rgba(255,255,255,0.4)]';
+      case 'white': default: return D('text-zinc-100 [text-shadow:0_0_15px_rgba(255,255,255,0.4)]', 'text-zinc-900');
     }
   };
 
@@ -185,7 +205,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
     switch (themeColor) {
       case 'amber': return 'bg-amber-500';
       case 'emerald': return 'bg-emerald-500';
-      case 'white': default: return 'bg-zinc-100';
+      case 'white': default: return D('bg-zinc-100', 'bg-zinc-800');
     }
   };
 
@@ -246,7 +266,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
               <span className="font-semibold uppercase tracking-wider text-amber-500">
                 {lang === 'hu' ? 'Elkészítés Lépései' : 'Brewing Steps'} ({steps.length})
               </span>
-              <span>{lang === 'hu' ? `Vízhőfok: ${tempDisplay}${tempHint}` : `Water: ${tempDisplay}${tempHint}`}</span>
+              <span>{!recipe.ownWaterTemp && (lang === 'hu' ? `Vízhőfok: ${tempDisplay}${tempHint}` : `Water: ${tempDisplay}${tempHint}`)}</span>
             </div>
 
             <div className="flex flex-col gap-2.5 max-h-[52vh] overflow-y-auto pr-1">

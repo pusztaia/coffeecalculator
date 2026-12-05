@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { BREWERS, MOKA_POT_SIZES } from './data/brewers';
-import type { Brewer, Recipe, DisplayField, AppSettings, RoastLevel, GrindSize, MokaPotSize, Strength } from './types/coffee';
+import type { Brewer, Recipe, DisplayField, AppSettings, RoastLevel, MokaPotSize, Strength } from './types/coffee';
 import { TRANSLATIONS } from './data/translations';
 import { DigitalDisplay } from './components/DigitalDisplay';
 import { Keypad } from './components/Keypad';
@@ -14,7 +14,7 @@ import { sounds } from './utils/audio';
 import { Settings, Play, ChevronDown, Volume2, VolumeX, Flame, Sun, Moon, Snowflake } from 'lucide-react';
 
 const STRENGTH_RATIOS = {
-  'moka-pot': { mild: 10, balanced: 8.5, strong: 7, concentrate: 6 },
+  'moka-pot': { mild: 10.5, balanced: 9.4, strong: 7, concentrate: 6 },
   'cold-brew': { mild: 15, balanced: 10, strong: 8, concentrate: 5 },
   filter: { mild: 17.5, balanced: 15.5, strong: 13.5, concentrate: 8 },
 } satisfies Record<string, Record<Strength, number>>;
@@ -61,12 +61,13 @@ export default function App() {
   const [coffeeInput, setCoffeeInput] = useState<string>('15');
   const [waterInput, setWaterInput] = useState<string>('225');
 
+  const [replaceOnType, setReplaceOnType] = useState(true);
+
   // Moka Pot specific cup size
   const [mokaCupSize, setMokaCupSize] = useState<number>(3); // 3-cup default
 
   // Roast & Grind
   const [roastLevel, setRoastLevel] = useState<RoastLevel>('medium');
-  const [grindSize, setGrindSize] = useState<GrindSize>(BREWERS[0].defaultGrind);
 
   // Modals
   const [showTimer, setShowTimer] = useState<boolean>(false);
@@ -106,34 +107,26 @@ export default function App() {
 
   // Keypad Handlers
   const handleDigit = (digit: string) => {
-    if (activeField === 'coffee') {
-      const next = coffeeInput === '0' ? digit : coffeeInput + digit;
-      if (next.length > 5) return;
-      setCoffeeInput(next);
-      computeDependent('coffee', next, ratio);
-    } else {
-      const next = waterInput === '0' ? digit : waterInput + digit;
-      if (next.length > 5) return;
-      setWaterInput(next);
-      computeDependent('water', next, ratio);
-    }
+    const current = replaceOnType ? '0' : activeField === 'coffee' ? coffeeInput : waterInput;
+    if (current === '0' && digit === '00') return;
+    const next = current === '0' ? digit : current + digit;
+    if (next.length > 5) return;
+    setReplaceOnType(false);
+    if (activeField === 'coffee') setCoffeeInput(next);
+    else setWaterInput(next);
+    computeDependent(activeField, next, ratio);
   };
 
   const handleDecimal = () => {
-    if (activeField === 'coffee') {
-      if (!coffeeInput.includes('.')) {
-        const next = coffeeInput + '.';
-        setCoffeeInput(next);
-      }
-    } else {
-      if (!waterInput.includes('.')) {
-        const next = waterInput + '.';
-        setWaterInput(next);
-      }
-    }
+    const current = replaceOnType ? '0' : activeField === 'coffee' ? coffeeInput : waterInput;
+    if (current.includes('.')) return;
+    setReplaceOnType(false);
+    if (activeField === 'coffee') setCoffeeInput(current + '.');
+    else setWaterInput(current + '.');
   };
 
   const handleBackspace = () => {
+    setReplaceOnType(false);
     if (activeField === 'coffee') {
       const next = coffeeInput.length > 1 ? coffeeInput.slice(0, -1) : '0';
       setCoffeeInput(next);
@@ -158,6 +151,7 @@ export default function App() {
 
   const handleSwap = () => {
     sounds.playKeyClick();
+    setReplaceOnType(true);
     setActiveField((prev) => (prev === 'coffee' ? 'water' : 'coffee'));
   };
 
@@ -173,11 +167,11 @@ export default function App() {
 
   // Switch Brewer & Recipe
   const handleSelectBrewer = (brewer: Brewer, recipe?: Recipe) => {
+    setReplaceOnType(true);
     setCurrentBrewer(brewer);
     const rec = recipe || brewer.recipes[0];
     setCurrentRecipe(rec);
     setRatio(rec.defaultRatio);
-    setGrindSize(rec.grindSize);
 
     if (brewer.id === 'moka-pot') {
       const size3 = MOKA_POT_SIZES.find((s) => s.cups === 3) || MOKA_POT_SIZES[2];
@@ -194,6 +188,7 @@ export default function App() {
   // Moka Pot Cup Size Change
   const handleSelectMokaSize = (size: MokaPotSize) => {
     sounds.playKeyClick();
+    setReplaceOnType(true);
     setMokaCupSize(size.cups);
     setCoffeeInput(size.coffeeGrams.toString());
     setWaterInput(size.waterMl.toString());
@@ -233,7 +228,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [coffeeInput, waterInput, activeField, ratio, showTimer, showSettings, showBrewerPicker]);
+  }, [coffeeInput, waterInput, replaceOnType, activeField, ratio, showTimer, showSettings, showBrewerPicker]);
 
   const coffeeNum = parseFloat(coffeeInput) || 0;
   const waterNum = parseFloat(waterInput) || 0;
@@ -364,7 +359,7 @@ export default function App() {
         }`}>
           {([
             { brewer: BREWERS[0], label: 'AeroPress', icon: null, ratio: '1:15' },
-            { brewer: MOKA_BREWER, label: settings.lang === 'hu' ? 'Kotyogós' : 'Moka', icon: Flame, ratio: '1:8.5' },
+            { brewer: MOKA_BREWER, label: settings.lang === 'hu' ? 'Kotyogós' : 'Moka', icon: Flame, ratio: '1:9.4' },
             { brewer: COLD_BREW_BREWER, label: 'ColdBrew', icon: Snowflake, ratio: '1:10' },
           ] as const).map(({ brewer, label, icon: Icon, ratio: tabRatio }) => (
             <button
@@ -444,7 +439,7 @@ export default function App() {
                 )}
               </div>
               <p className={`text-[11px] truncate font-mono mt-0.5 ${settings.darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                {currentRecipe.creatorEn} • {formatBrewTime(currentRecipe.brewTimeSec)}
+                {settings.lang === 'hu' ? currentRecipe.creatorHu : currentRecipe.creatorEn} • {formatBrewTime(currentRecipe.brewTimeSec)}
               </p>
             </div>
           </button>
@@ -481,6 +476,7 @@ export default function App() {
           activeField={activeField}
           onSelectField={(field) => {
             sounds.playKeyClick();
+            setReplaceOnType(true);
             setActiveField(field);
           }}
           onSwap={handleSwap}
@@ -531,15 +527,15 @@ export default function App() {
           themeColor={settings.themeColor}
           darkMode={settings.darkMode}
           ratio={ratio}
+          lang={settings.lang}
         />
 
         {/* Roast Level & Grind Size Helper Guide (with Timemore C2 support!) */}
         <RoastGrindGuide
           roastLevel={roastLevel}
           onSelectRoast={setRoastLevel}
-          grindSize={grindSize}
-          onSelectGrind={setGrindSize}
-          brewerId={currentBrewer.id}
+          grindSize={currentRecipe.grindSize}
+          brewerId={currentRecipe.id === 'aeropress-rapid-cold-brew' ? 'aeropress' : currentBrewer.id}
           themeColor={settings.themeColor}
           darkMode={settings.darkMode}
           isColdBrew={currentBrewer.id === 'cold-brew'}

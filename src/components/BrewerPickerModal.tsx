@@ -43,7 +43,7 @@ export const BrewerPickerModal: React.FC<BrewerPickerModalProps> = ({
               {t.selectBrewer}
             </h3>
             <span className="text-xs text-zinc-500 font-mono">
-              AeroPress, Kotyogós & More
+              {lang === 'hu' ? 'AeroPress, kotyogós és más' : 'AeroPress, Moka & more'}
             </span>
           </div>
           <button
@@ -59,7 +59,7 @@ export const BrewerPickerModal: React.FC<BrewerPickerModalProps> = ({
         {/* Highlighted Top: AeroPress, Moka Pot & Cold Brew */}
         <div className="flex flex-col gap-1.5">
           <span className="text-[11px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-500/90 font-semibold">
-            ★ Kiemelt Módszerek / Featured
+            ★ {lang === 'hu' ? 'Kiemelt módszerek' : 'Featured'}
           </span>
           <div className="grid grid-cols-3 gap-2">
             {BREWERS.filter((b) => b.id === 'aeropress' || b.id === 'moka-pot' || b.id === 'cold-brew').map((brewer) => {
@@ -96,7 +96,7 @@ export const BrewerPickerModal: React.FC<BrewerPickerModalProps> = ({
         {/* All Brewers and their Recipes list */}
         <div className="flex flex-col gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-900">
           <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 font-semibold">
-            {t.allRecipes} & Brewers
+            {t.allRecipes}
           </span>
 
           <div className="flex flex-col gap-3">
@@ -146,7 +146,7 @@ export const BrewerPickerModal: React.FC<BrewerPickerModalProps> = ({
                             )}
                           </div>
                           <span className="text-[11px] text-zinc-600 dark:text-zinc-400 block truncate">
-                            {rec.creatorEn} • 1:{rec.defaultRatio}
+                            {lang === 'hu' ? rec.creatorHu : rec.creatorEn} • 1:{rec.defaultRatio}
                           </span>
                         </div>
                         {isRecActive && <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />}

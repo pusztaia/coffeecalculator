@@ -1,13 +1,17 @@
-const CACHE = 'coffeecalc-v3'
-const SHELL = ['./', './index.html', './manifest.json', './favicon.svg']
+const CACHE = 'coffeecalc-v4'
+const SHELL = ['./', './manifest.json', './favicon.svg']
 
 async function save(request, response) {
   const cache = await caches.open(CACHE)
-  if (response.headers.get('content-type')?.includes('text/html')) {
-    const html = await response.clone().text()
-    await cache.addAll(html.match(/\.\/assets\/[^"]+/g) ?? [])
-  }
+  const isHtml = response.headers.get('content-type')?.includes('text/html')
+  const assets = isHtml ? ((await response.clone().text()).match(/\.\/assets\/[^"]+/g) ?? []) : []
+  await cache.addAll(assets)
   await cache.put(request, response)
+  if (!assets.length) return
+  const keep = assets.map((a) => new URL(a, self.registration.scope).href)
+  for (const old of await cache.keys()) {
+    if (old.url.includes('/assets/') && !keep.includes(old.url)) await cache.delete(old)
+  }
 }
 
 self.addEventListener('install', (e) => {

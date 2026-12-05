@@ -126,44 +126,9 @@ export const TIMEMORE_C2_CLICKS: Record<GrindSize, GrinderClickRecommendation> =
   },
 };
 
-export const getC2Clicks = (
-  grindSize: GrindSize,
-  roastLevel?: RoastLevel,
-  brewerId?: string
-): GrinderClickRecommendation => {
-  const roast = roastLevel || 'medium';
-
-  let method: HonestCoffeeMethod | undefined;
-
-  if (brewerId === 'moka-pot') {
-    method = HONEST_COFFEE_METHODS.find((m) => m.id === 'moka-pot');
-  } else if (brewerId === 'aeropress' || brewerId === 'aeropress-inverted') {
-    method = HONEST_COFFEE_METHODS.find((m) => m.id === 'aeropress');
-  } else if (brewerId === 'v60') {
-    method = HONEST_COFFEE_METHODS.find((m) => m.id === 'v60');
-  } else if (brewerId === 'chemex') {
-    method = HONEST_COFFEE_METHODS.find((m) => m.id === 'pour-over');
-  } else if (brewerId === 'french-press') {
-    method = HONEST_COFFEE_METHODS.find((m) => m.id === 'french-press');
-  } else if (brewerId === 'cold-brew') {
-    method = HONEST_COFFEE_METHODS.find((m) => m.id === 'cold-brew');
-  }
-
-  if (!method) {
-    if (grindSize === 'fine') {
-      method = HONEST_COFFEE_METHODS.find((m) => m.id === 'moka-pot');
-    } else if (grindSize === 'medium-fine') {
-      method = HONEST_COFFEE_METHODS.find((m) => m.id === 'aeropress');
-    } else if (grindSize === 'medium') {
-      method = HONEST_COFFEE_METHODS.find((m) => m.id === 'v60');
-    } else if (grindSize === 'medium-coarse') {
-      method = HONEST_COFFEE_METHODS.find((m) => m.id === 'pour-over');
-    } else {
-      method = HONEST_COFFEE_METHODS.find((m) => m.id === 'french-press');
-    }
-  }
-
-  const m = method || HONEST_COFFEE_METHODS[3];
+export const getC2Clicks = (roast: RoastLevel, brewerId: string): GrinderClickRecommendation => {
+  const methodId = brewerId === 'aeropress-inverted' ? 'aeropress' : brewerId;
+  const m = HONEST_COFFEE_METHODS.find((method) => method.id === methodId)!;
   const thirds = calculateThirds(m.min, m.max, roast);
 
   const thirdDescHu =
@@ -203,16 +168,11 @@ export const BREWERS: Brewer[] = [
     id: 'aeropress',
     nameEn: 'AeroPress (Standard)',
     nameHu: 'AeroPress (Hagyományos)',
-    category: 'immersion',
     subtitleEn: 'Clean, versatile immersion filter brew',
     subtitleHu: 'Tiszta, sokoldalú immerziós és nyomásos kávé',
     defaultRatio: 15, // 1:15
-    minRatio: 6,
-    maxRatio: 18,
     defaultCoffee: 15,
     defaultWater: 225,
-    defaultGrind: 'medium-fine',
-    tempRangeC: [80, 92],
     recipes: [
       {
         id: 'hoffmann-aeropress',
@@ -223,13 +183,10 @@ export const BREWERS: Brewer[] = [
         descEn: 'Low temperature (80-85°C), gentle 30s press.',
         descHu: 'Alacsonyabb hőfok (80-85°C), kíméletes lassú lenyomás.',
         defaultRatio: 18, // 11g to 200g water (approx 1:18.2)
-        minRatio: 14,
-        maxRatio: 20,
         defaultCoffee: 11,
         defaultWater: 200,
-        recommendedTempC: 85,
         grindSize: 'medium-fine',
-        brewTimeSec: 150,
+        brewTimeSec: 180,
         steps: [
           { timeSec: 0, titleEn: 'Rinse & Prep', titleHu: 'Öblítés és Előkészület', descEn: 'Rinse paper filter into cap. Place AeroPress on mug, add 11g coffee.', descHu: 'Nedvesítsd be a szűrőpapírt, tedd a bögrére, önts bele 11g kávét.' },
           { timeSec: 10, titleEn: 'Pour Water', titleHu: 'Víz Felöntése', descEn: 'Pour 200g water at ~85°C, ensuring all grounds are saturated.', descHu: 'Önts rá 200g 85°C körüli vizet, hogy minden kávé átnedvesedjen.', waterTarget: 200 },
@@ -241,6 +198,7 @@ export const BREWERS: Brewer[] = [
       },
       {
         id: 'tim-wendelboe-aeropress',
+        ownWaterTemp: true,
         nameEn: 'Tim Wendelboe Nordic Style',
         nameHu: 'Tim Wendelboe Északi Stílus',
         creatorEn: 'Tim Wendelboe',
@@ -248,11 +206,8 @@ export const BREWERS: Brewer[] = [
         descEn: '14g coffee to 200g water (1:14.3). Clean, aromatic, highlighting origin notes.',
         descHu: '14g kávé 200g vízhez (1:14.3). Kiemelkedően tiszta, gyümölcsös és aromás ízvilág.',
         defaultRatio: 14.3,
-        minRatio: 12,
-        maxRatio: 16,
         defaultCoffee: 14,
         defaultWater: 200,
-        recommendedTempC: 92,
         grindSize: 'medium',
         brewTimeSec: 120,
         steps: [
@@ -273,11 +228,8 @@ export const BREWERS: Brewer[] = [
         descEn: 'Short, intense shot (1:5 to 1:6 ratio). Perfect for Americanos, Lattes or Iced Coffee.',
         descHu: 'Rövid, sűrű koncentrátum (1:5 - 1:6). Kiváló tejeskávéhoz, jegeskávéhoz vagy americanóhoz.',
         defaultRatio: 5.5,
-        minRatio: 4,
-        maxRatio: 7,
         defaultCoffee: 18,
         defaultWater: 100,
-        recommendedTempC: 85,
         grindSize: 'fine',
         brewTimeSec: 60,
         steps: [
@@ -294,16 +246,11 @@ export const BREWERS: Brewer[] = [
     id: 'aeropress-inverted',
     nameEn: 'AeroPress (Inverted / Fordított)',
     nameHu: 'AeroPress (Fordított Módszer)',
-    category: 'immersion',
     subtitleEn: 'Zero drip-through, maximum immersion control',
     subtitleHu: 'Nulla korai csepegés, teljes áztatási kontroll',
     defaultRatio: 14,
-    minRatio: 11,
-    maxRatio: 17,
     defaultCoffee: 15,
     defaultWater: 210,
-    defaultGrind: 'medium-fine',
-    tempRangeC: [85, 94],
     recipes: [
       {
         id: 'classic-inverted',
@@ -314,11 +261,8 @@ export const BREWERS: Brewer[] = [
         descEn: 'Upside down AeroPress: bloom, steep, flip and press. Full body and rich extraction.',
         descHu: 'Fordított henger: előáztatás, teljes merülés, átfordítás és préselés.',
         defaultRatio: 14,
-        minRatio: 11,
-        maxRatio: 17,
         defaultCoffee: 15,
         defaultWater: 210,
-        recommendedTempC: 90,
         grindSize: 'medium-fine',
         brewTimeSec: 120,
         steps: [
@@ -336,35 +280,28 @@ export const BREWERS: Brewer[] = [
     id: 'moka-pot',
     nameEn: 'Moka Pot / Kotyogós',
     nameHu: 'Kotyogós (Moka Pot)',
-    category: 'stovetop',
     subtitleEn: 'Iconic rich & bold stovetop brewer',
     subtitleHu: 'Klasszikus kotyogós intenzív, testes kávéélmény',
-    defaultRatio: 8.5, // ~ 1:8.5 (e.g. 16g coffee to 140g water in 3-cup)
-    minRatio: 6,
-    maxRatio: 11,
+    defaultRatio: 9.4,
     defaultCoffee: 16,
-    defaultWater: 140,
-    defaultGrind: 'fine',
-    tempRangeC: [98, 100],
+    defaultWater: 150,
     recipes: [
       {
         id: 'hoffmann-moka',
+        ownWaterTemp: true,
         nameEn: 'James Hoffmann Specialty Technique',
         nameHu: 'James Hoffmann Újhullámos Kotyogós',
         creatorEn: 'James Hoffmann',
         creatorHu: 'James Hoffmann',
         descEn: 'Boiling water in base, medium-low flame, cold wet towel wrap right when blonding starts.',
         descHu: 'Forrásban lévő víz a tartályba, közepes-alacsony láng, azonnali hűtés amint habosodik.',
-        defaultRatio: 8.5,
-        minRatio: 7,
-        maxRatio: 10,
+        defaultRatio: 9.4,
         defaultCoffee: 16,
-        defaultWater: 140,
-        recommendedTempC: 98,
+        defaultWater: 150,
         grindSize: 'fine',
         brewTimeSec: 180,
         steps: [
-          { timeSec: 0, titleEn: 'Preheat Boiler Water', titleHu: 'Víz Felforralása', descEn: 'Boil water in a kettle. Fill moka base up to safety valve.', descHu: 'Forralj vizet vízforralóban. Töltsd a biztonsági szelep alá a tartályba.', waterTarget: 140 },
+          { timeSec: 0, titleEn: 'Preheat Boiler Water', titleHu: 'Víz Felforralása', descEn: 'Boil water in a kettle. Fill moka base up to safety valve.', descHu: 'Forralj vizet vízforralóban. Töltsd a biztonsági szelep alá a tartályba.', waterTarget: 150 },
           { timeSec: 30, titleEn: 'Fill Funnel Basket', titleHu: 'Szűrőkosár Töltése', descEn: 'Fill basket with fine coffee. Level flat with finger — DO NOT TAMP!', descHu: 'Töltsd meg a kosarat finom őrleménnyel. Simítsd el egyenesre — NE tömörítsd/tampereld!' },
           { timeSec: 60, titleEn: 'Assemble Safely', titleHu: 'Összeszerelés Konyharuhával', descEn: 'Use a towel (base is hot!) to screw the upper chamber tightly.', descHu: 'Használj konyharuhát a forró alsó részhez, és szorosan csavard rá a felsőt.' },
           { timeSec: 90, titleEn: 'Low Heat Extraction', titleHu: 'Kíméletes Melegítés', descEn: 'Place on low/medium-low heat with lid open. Watch the spout.', descHu: 'Tedd alacsony lángra nyitott fedéllel. Figyeld a kifolyócsövet.' },
@@ -375,22 +312,20 @@ export const BREWERS: Brewer[] = [
       },
       {
         id: 'classic-italian-moka',
+        ownWaterTemp: true,
         nameEn: 'Classic Italian Household',
         nameHu: 'Hagyományos Olasz Családi',
         creatorEn: 'Bialetti Tradition',
         creatorHu: 'Bialetti Hagyomány',
         descEn: 'Cold fresh water, gentle stovetop heat, pure bold Italian wake-up coffee.',
         descHu: 'Hideg friss víz, hagyományos kotyogás a tűzhelyen, határozott olasz reggeli kávé.',
-        defaultRatio: 9,
-        minRatio: 7,
-        maxRatio: 11,
+        defaultRatio: 9.4,
         defaultCoffee: 16,
-        defaultWater: 145,
-        recommendedTempC: 95,
+        defaultWater: 150,
         grindSize: 'fine',
         brewTimeSec: 240,
         steps: [
-          { timeSec: 0, titleEn: 'Cold Water to Valve', titleHu: 'Hideg Víz a Szelep Alá', descEn: 'Fill boiler with fresh cold filtered water just below the brass valve.', descHu: 'Tölts hideg szűrt vizet a réz biztonsági szelep alsó pereméig.', waterTarget: 145 },
+          { timeSec: 0, titleEn: 'Cold Water to Valve', titleHu: 'Hideg Víz a Szelep Alá', descEn: 'Fill boiler with fresh cold filtered water just below the brass valve.', descHu: 'Tölts hideg szűrt vizet a réz biztonsági szelep alsó pereméig.', waterTarget: 150 },
           { timeSec: 20, titleEn: 'Heaping Coffee Basket', titleHu: 'Laza Kávékúp a Kosárba', descEn: 'Fill the funnel loosely, tap sides gently to settle.', descHu: 'Töltsd meg lazán a kosarat, finoman kocogtasd meg az oldalát.' },
           { timeSec: 40, titleEn: 'Screw Tight', titleHu: 'Szoros Összetekerés', descEn: 'Screw top and bottom together firmly to ensure airtight pressure.', descHu: 'Teker össze szorosan, hogy a gumi megfelelően tömítsen.' },
           { timeSec: 60, titleEn: 'Medium-Low Stovetop', titleHu: 'Közepes Tűzhely', descEn: 'Put on heat. Keep flame within the base diameter.', descHu: 'Helyezd a tűzhelyre, a láng ne érjen túl az alján.' },
@@ -404,16 +339,11 @@ export const BREWERS: Brewer[] = [
     id: 'v60',
     nameEn: 'Hario V60 (Pour Over)',
     nameHu: 'Hario V60 (Kézi Csepegtető)',
-    category: 'pourover',
     subtitleEn: 'Clarity and bright fruit notes with conical spiral filter',
     subtitleHu: 'Tiszta, gyümölcsös és világos ízjegyek kúpos filterrel',
     defaultRatio: 16, // 1:16
-    minRatio: 14,
-    maxRatio: 18,
     defaultCoffee: 15,
     defaultWater: 240,
-    defaultGrind: 'medium-fine',
-    tempRangeC: [90, 96],
     recipes: [
       {
         id: 'tetsu-4-6',
@@ -424,11 +354,8 @@ export const BREWERS: Brewer[] = [
         descEn: 'Coarse grind, 5 pours: first 40% tunes sweetness/acidity, remaining 60% adjusts strength.',
         descHu: 'Durvább őrlés, 5 felöntés: az első 40% az édességet, a maradék 60% a testességet szabályozza.',
         defaultRatio: 15,
-        minRatio: 13,
-        maxRatio: 17,
         defaultCoffee: 20,
         defaultWater: 300,
-        recommendedTempC: 92,
         grindSize: 'medium-coarse',
         brewTimeSec: 210,
         steps: [
@@ -446,19 +373,15 @@ export const BREWERS: Brewer[] = [
     id: 'french-press',
     nameEn: 'French Press',
     nameHu: 'French Press (Dugattyús)',
-    category: 'immersion',
     subtitleEn: 'Full immersion with heavy body and natural oils',
     subtitleHu: 'Teljes testes kávé gazdag természetes olajokkal',
     defaultRatio: 15,
-    minRatio: 12,
-    maxRatio: 17,
     defaultCoffee: 30,
     defaultWater: 450,
-    defaultGrind: 'coarse',
-    tempRangeC: [92, 96],
     recipes: [
       {
         id: 'hoffmann-french-press',
+        ownWaterTemp: true,
         nameEn: 'James Hoffmann French Press',
         nameHu: 'James Hoffmann French Press Technika',
         creatorEn: 'James Hoffmann',
@@ -466,11 +389,8 @@ export const BREWERS: Brewer[] = [
         descEn: 'Coarse-medium grind, 4 min steep, break crust, spoon foam, 5 min settle, plunge only surface.',
         descHu: '4 perc áztatás, kéreg feltörése, hab leszedése, 5 perc leülepedés, szűrő csak a felszínig.',
         defaultRatio: 16.6,
-        minRatio: 14,
-        maxRatio: 18,
         defaultCoffee: 30,
         defaultWater: 500,
-        recommendedTempC: 95,
         grindSize: 'medium-coarse',
         brewTimeSec: 480,
         steps: [
@@ -487,16 +407,11 @@ export const BREWERS: Brewer[] = [
     id: 'cold-brew',
     nameEn: 'Cold Brew',
     nameHu: 'Cold Brew (Hideg Áztatás)',
-    category: 'cold',
     subtitleEn: '12-24h smooth, ultra-low acidity cold brew',
     subtitleHu: '12-24 órás selymes, savmentes hideg kávé',
     defaultRatio: 10, // 1:10
-    minRatio: 5,
-    maxRatio: 18,
     defaultCoffee: 80,
     defaultWater: 800,
-    defaultGrind: 'coarse',
-    tempRangeC: [4, 20],
     recipes: [
       {
         id: 'hoffmann-cold-brew',
@@ -507,11 +422,8 @@ export const BREWERS: Brewer[] = [
         descEn: 'Coarse grind, 1:10 ratio, 18-24 hours cold steeping. Versatile concentrate to pour over ice with water, milk or tonic.',
         descHu: 'Durva őrlés, 1:10 arány, 18-24 órás áztatás szobahőn vagy hűtőben. Sokoldalú koncentrátum jégre, vízzel, tejjel vagy tonikkal hígítva.',
         defaultRatio: 10,
-        minRatio: 6,
-        maxRatio: 12,
         defaultCoffee: 80,
         defaultWater: 800,
-        recommendedTempC: 20,
         grindSize: 'coarse',
         brewTimeSec: 64800, // 18 hours
         steps: [
@@ -532,11 +444,8 @@ export const BREWERS: Brewer[] = [
         descEn: '1:15 to 1:16 ratio, 12-16 hours steep. Smooth, refreshing cold brew you can pour straight over ice with zero dilution.',
         descHu: '1:15 - 1:16 arány, 12-16 óra áztatás. Selymes, üdítő hideg kávé, amit hígítás nélkül közvetlenül jégre tölthetsz.',
         defaultRatio: 15,
-        minRatio: 12,
-        maxRatio: 17,
         defaultCoffee: 60,
         defaultWater: 900,
-        recommendedTempC: 18,
         grindSize: 'coarse',
         brewTimeSec: 43200, // 12 hours
         steps: [
@@ -557,11 +466,8 @@ export const BREWERS: Brewer[] = [
         descEn: 'Medium-fine grind, room temp or chilled water, brisk 1-minute stir and smooth press over ice cubes. Delicious cold coffee in 2 minutes flat!',
         descHu: 'Közepesen finom őrlemény, szoba-hőmérsékletű vagy hideg víz, 1 perces intenzív keverés, lassú préselés jégre. Frissítő hideg kávé 2 perc alatt!',
         defaultRatio: 7.5,
-        minRatio: 6,
-        maxRatio: 10,
         defaultCoffee: 16,
         defaultWater: 120,
-        recommendedTempC: 20,
         grindSize: 'medium-fine',
         brewTimeSec: 120,
         steps: [
