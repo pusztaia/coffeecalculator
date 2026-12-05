@@ -29,7 +29,7 @@ export default function App() {
   const [settings, setSettings] = useState<AppSettings>(() => {
     const defaults: AppSettings = { volumeUnit: 'g', soundEnabled: true, themeColor: 'amber', darkMode: false, lang: 'hu' };
     try {
-      return { ...defaults, ...JSON.parse(localStorage.getItem('settings') ?? '{}') };
+      return { ...defaults, ...JSON.parse(localStorage.getItem('coffeecalc-settings') ?? '{}') };
     } catch {
       return defaults;
     }
@@ -38,7 +38,7 @@ export default function App() {
   useEffect(() => {
     sounds.enabled = settings.soundEnabled;
     try {
-      localStorage.setItem('settings', JSON.stringify(settings));
+      localStorage.setItem('coffeecalc-settings', JSON.stringify(settings));
     } catch {
       // private mode or storage blocked: settings just won't persist
     }

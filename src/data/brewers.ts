@@ -41,6 +41,18 @@ export const getTempDisplay = (roast: RoastLevel, isColdBrew: boolean, lang: 'hu
     ? '90–93°C'
     : '84–88°C';
 
+export const scaleGrams = (
+  text: string,
+  recipe: { defaultCoffee: number; defaultWater: number },
+  coffeeGrams: number,
+  waterGrams: number
+) =>
+  text.replace(/\b(\d+(?:\.\d+)?)g\b/g, (_, n: string) =>
+    Number(n) === recipe.defaultCoffee
+      ? `${coffeeGrams}g`
+      : `${Math.round(Number(n) * (waterGrams / recipe.defaultWater))}g`
+  );
+
 export const calculateThirds = (min: number, max: number, roast: RoastLevel = 'medium') => {
   const n = max - min + 1;
   const p1 = Math.round(n / 3);
