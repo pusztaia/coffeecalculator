@@ -107,9 +107,6 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
         {/* COFFEE FIELD */}
         <button
           type="button"
-          role="spinbutton"
-          aria-valuenow={parseFloat(coffeeValue) || 0}
-          aria-valuetext={`${formatDisplay(coffeeValue)} g`}
           onClick={() => onSelectField('coffee')}
           aria-pressed={activeField === 'coffee'}
           aria-label={`${t.coffee}: ${formatDisplay(coffeeValue)} g`}
@@ -147,9 +144,6 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
         {/* WATER FIELD */}
         <button
           type="button"
-          role="spinbutton"
-          aria-valuenow={parseFloat(waterValue) || 0}
-          aria-valuetext={`${formatDisplay(waterValue)} ${volumeUnit}`}
           onClick={() => onSelectField('water')}
           aria-pressed={activeField === 'water'}
           aria-label={`${t.water}: ${formatDisplay(waterValue)} ${volumeUnit}`}

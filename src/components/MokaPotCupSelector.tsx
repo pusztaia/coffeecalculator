@@ -45,7 +45,7 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
       <div className="flex items-center justify-between">
         <div className={`flex items-center gap-1.5 text-xs font-mono font-medium ${darkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>
           <Flame className="w-4 h-4 text-amber-500" />
-          <span>{t.cupSize} (Bialetti / Kotyogós)</span>
+          <span>{t.cupSize} (Bialetti)</span>
         </div>
         <span className={`text-[11px] font-mono ${darkMode ? 'text-zinc-500' : 'text-zinc-500'}`}>
           {currentSize.cups} {t.cups} (~1:{Math.round(currentSize.waterMl / currentSize.coffeeGrams)})
@@ -93,7 +93,7 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
           <span className={`text-sm font-bold mt-0.5 ${darkMode ? 'text-zinc-200' : 'text-zinc-900'}`}>
             {currentSize.waterMl}ml
           </span>
-          <span className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>szelep alá</span>
+          <span className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{lang === 'hu' ? 'szelep alá' : 'below valve'}</span>
         </div>
 
         <div className="flex flex-col items-center">
@@ -104,7 +104,7 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
           <span className={`text-sm font-bold mt-0.5 ${darkMode ? 'text-zinc-200' : 'text-zinc-900'}`}>
             ~{currentSize.yieldMl}ml
           </span>
-          <span className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>kész ital</span>
+          <span className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{lang === 'hu' ? 'kész ital' : 'in the cup'}</span>
         </div>
       </div>
 

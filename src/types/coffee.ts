@@ -4,7 +4,6 @@ export type BrewerId =
   | 'moka-pot' 
   | 'v60' 
   | 'french-press' 
-  | 'chemex'
   | 'cold-brew';
 
 export type VolumeUnit = 'ml' | 'g';
@@ -41,31 +40,24 @@ export interface Recipe {
   descEn: string;
   descHu: string;
   defaultRatio: number;   // e.g. 15 for 1:15, or 8 for 1:8
-  minRatio: number;
-  maxRatio: number;
   defaultCoffee: number;  // grams
   defaultWater: number;   // grams
-  recommendedTempC: number;
   grindSize: GrindSize;
   brewTimeSec: number;
   steps: BrewStep[];
   tag?: string;
+  ownWaterTemp?: boolean;
 }
 
 export interface Brewer {
   id: BrewerId;
   nameEn: string;
   nameHu: string;
-  category: 'immersion' | 'stovetop' | 'pourover' | 'cold';
   subtitleEn: string;
   subtitleHu: string;
   defaultRatio: number;
-  minRatio: number;
-  maxRatio: number;
   defaultCoffee: number;
   defaultWater: number;
-  defaultGrind: GrindSize;
-  tempRangeC: [number, number];
   recipes: Recipe[];
 }
 

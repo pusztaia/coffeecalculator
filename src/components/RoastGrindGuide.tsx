@@ -9,8 +9,7 @@ interface RoastGrindGuideProps {
   roastLevel: RoastLevel;
   onSelectRoast: (roast: RoastLevel) => void;
   grindSize: GrindSize;
-  onSelectGrind: (grind: GrindSize) => void;
-  brewerId?: string;
+  brewerId: string;
   themeColor: ThemeColor;
   darkMode: boolean;
   isColdBrew?: boolean;
@@ -21,7 +20,6 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   roastLevel,
   onSelectRoast,
   grindSize,
-  onSelectGrind,
   brewerId,
   themeColor,
   darkMode,
@@ -29,8 +27,8 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   lang,
 }) => {
   const t = TRANSLATIONS[lang];
-  const c2Data = getC2Clicks(grindSize, roastLevel, brewerId);
-  const currentKey = `${grindSize}-${roastLevel}-${brewerId || ''}`;
+  const c2Data = getC2Clicks(roastLevel, brewerId);
+  const currentKey = `${roastLevel}-${brewerId}`;
 
   // User's custom click offset if they fine-tune their Timemore C2
   const [userClicks, setUserClicks] = useState<{ key: string; clicks: number } | null>(null);
@@ -123,7 +121,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                   </span>
                 </div>
                 <div className="text-[10px] opacity-75 font-mono mt-0.5">
-                  {getC2Clicks(grindSize, level, brewerId).recommended} {t.clicks}
+                  {getC2Clicks(level, brewerId).recommended} {t.clicks}
                 </div>
               </button>
             );
@@ -148,14 +146,10 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
           {grindSizes.map((item) => {
             const isSelected = grindSize === item.id;
             return (
-              <button
+              <div
                 key={item.id}
-                type="button"
-                onClick={() => {
-                  sounds.playKeyClick();
-                  onSelectGrind(item.id);
-                }}
-                className={`py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer border ${
+                aria-current={isSelected}
+                className={`py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1.5 border ${
                   isSelected ? getAccentClass() : inactiveBtn
                 }`}
                 title={item.label}
@@ -171,9 +165,9 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                   />
                 </div>
                 <span className="text-[11px] font-mono leading-none truncate max-w-full text-center">
-                  {item.id === 'medium-fine' ? 'M-Fine' : item.id === 'medium-coarse' ? 'M-Coarse' : item.id}
+                  {item.label}
                 </span>
-              </button>
+              </div>
             );
           })}
         </div>
@@ -210,22 +204,22 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
             <button
               type="button"
               onClick={() => handleAdjustClick(-1)}
-              aria-label="Finomabb (-1 klikk)"
+              aria-label={lang === 'hu' ? 'Finomabb (-1 klikk)' : 'Finer (-1 click)'}
               className={`p-2 rounded-lg border transition-all active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 ${
                 darkMode ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700' : 'bg-white hover:bg-zinc-100 text-zinc-800 border-zinc-300 shadow-sm'
               }`}
-              title="1 klikkel finomabb (-1)"
+              title={lang === 'hu' ? '1 klikkel finomabb (-1)' : '1 click finer (-1)'}
             >
               <Minus className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => handleAdjustClick(1)}
-              aria-label="Durvább (+1 klikk)"
+              aria-label={lang === 'hu' ? 'Durvább (+1 klikk)' : 'Coarser (+1 click)'}
               className={`p-2 rounded-lg border transition-all active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 ${
                 darkMode ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700' : 'bg-white hover:bg-zinc-100 text-zinc-800 border-zinc-300 shadow-sm'
               }`}
-              title="1 klikkel durvább (+1)"
+              title={lang === 'hu' ? '1 klikkel durvább (+1)' : '1 click coarser (+1)'}
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -234,9 +228,9 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
 
         {/* Quick Roast & Clicks Reference Guide for Current Grind Size / Brewer */}
         {(() => {
-          const lightData = getC2Clicks(grindSize, 'light', brewerId);
-          const mediumData = getC2Clicks(grindSize, 'medium', brewerId);
-          const darkData = getC2Clicks(grindSize, 'dark', brewerId);
+          const lightData = getC2Clicks('light', brewerId);
+          const mediumData = getC2Clicks('medium', brewerId);
+          const darkData = getC2Clicks('dark', brewerId);
 
           const lightLabel = lightData.min === lightData.max ? `${lightData.recommended}` : `${lightData.min}–${lightData.max}`;
           const mediumLabel = mediumData.min === mediumData.max ? `${mediumData.recommended}` : `${mediumData.min}–${mediumData.max}`;
