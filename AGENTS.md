@@ -3,7 +3,7 @@
 ## Commands
 - Dev: `npm run dev` (Vite, http://localhost:5173)
 - Build: `npm run build` (`tsc -b && vite build`) — typecheck runs first; fix TS errors before Vite.
-- Lint: `npm run lint` (oxlint). No test runner configured.
+- Lint: `npm run lint` (oxlint). Test: `npm test` (plain `node` + `assert`, needs Node 22.18+).
 
 ## Structure
 - Single Vite app; entry `src/main.tsx` → `src/App.tsx`.
@@ -20,4 +20,4 @@
 
 ## Gotchas
 - `oxlint` config is `.oxlintrc.json` (not `.eslintrc`).
-- No automated tests; verify manually in browser.
+- Only `scaleGrams` has a test; verify everything else manually in browser.

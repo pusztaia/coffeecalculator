@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { Recipe, ThemeColor, RoastLevel } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
-import { getTempDisplay } from '../data/brewers';
+import { getTempDisplay, scaleGrams } from '../data/brewers';
 import { sounds } from '../utils/audio';
 import { useModal } from '../utils/useModal';
 import confetti from 'canvas-confetti';
@@ -60,16 +60,10 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
     const waterTarget = st.waterTarget && recipe.defaultWater
       ? Math.round(waterGrams * (st.waterTarget / recipe.defaultWater))
       : st.waterTarget;
-    const scaleGrams = (text: string) =>
-      text.replace(/\b(\d+(?:\.\d+)?)g\b/g, (_, n: string) =>
-        Number(n) === recipe.defaultCoffee
-          ? `${coffeeGrams}g`
-          : `${Math.round(Number(n) * (waterGrams / recipe.defaultWater))}g`
-      );
-    const titleHu = scaleGrams(st.titleHu);
-    const titleEn = scaleGrams(st.titleEn);
-    const descHu = scaleGrams(st.descHu).replace(TEMP_RE, tempDisplay);
-    const descEn = scaleGrams(st.descEn).replace(TEMP_RE, tempDisplay);
+    const titleHu = scaleGrams(st.titleHu, recipe, coffeeGrams, waterGrams);
+    const titleEn = scaleGrams(st.titleEn, recipe, coffeeGrams, waterGrams);
+    const descHu = scaleGrams(st.descHu, recipe, coffeeGrams, waterGrams).replace(TEMP_RE, tempDisplay);
+    const descEn = scaleGrams(st.descEn, recipe, coffeeGrams, waterGrams).replace(TEMP_RE, tempDisplay);
 
     return {
       ...st,
