@@ -21,6 +21,17 @@ const STRENGTH_RATIOS = {
 
 const formatBrewTime = (sec: number) => (sec >= 3600 ? `${Math.round(sec / 3600)}h` : `${sec}s`);
 
+const refreshApp = async () => {
+  try {
+    const registrations = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+    await Promise.all(registrations.map((r) => r.unregister()));
+    await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+  } catch {
+    // reload anyway
+  }
+  location.reload();
+};
+
 const MOKA_BREWER = BREWERS.find((b) => b.id === 'moka-pot')!;
 const COLD_BREW_BREWER = BREWERS.find((b) => b.id === 'cold-brew')!;
 
@@ -248,14 +259,21 @@ export default function App() {
         {/* Top App Header / Scale Brand */}
         <header className="flex items-center justify-between gap-2 px-2 pt-1">
           <div className="flex items-center gap-2.5 min-w-0">
-            {/* App Logo - always visible in top-left corner */}
-            <img
-              src="favicon.svg"
-              alt="CoffeeCalculator logo"
-              className="w-8 h-8 rounded-xl shadow-md flex-shrink-0 object-cover border border-amber-500/20"
-              width={32}
-              height={32}
-            />
+            <button
+              type="button"
+              onClick={refreshApp}
+              aria-label={settings.lang === 'hu' ? 'Alkalmazás frissítése' : 'Refresh app'}
+              title={settings.lang === 'hu' ? 'Alkalmazás frissítése' : 'Refresh app'}
+              className="flex-shrink-0 min-h-11 min-w-11 flex items-center justify-center cursor-pointer active:scale-90 transition-transform"
+            >
+              <img
+                src="favicon.svg"
+                alt=""
+                className="w-8 h-8 rounded-xl shadow-md object-cover border border-amber-500/20"
+                width={32}
+                height={32}
+              />
+            </button>
             <h1 className="min-w-0 text-[15px] font-bold tracking-tight leading-[1.05]">
               Coffee<br />
               <span className="text-amber-500">Calculator</span>
