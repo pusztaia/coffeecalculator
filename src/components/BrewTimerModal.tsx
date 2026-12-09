@@ -191,7 +191,6 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   const currentStep = steps[currentStepIndex] || steps[0];
   const stepEndSec = steps[currentStepIndex + 1]?.timeSec ?? totalBrewSec;
   const stepElapsedSec = Math.max(0, elapsedSec - currentStep.timeSec);
-  const progressPercent = Math.min(100, Math.round((elapsedSec / totalBrewSec) * 100));
 
   const getThemeText = () => {
     switch (themeColor) {
@@ -337,12 +336,22 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                 </div>
               )}
 
-              {/* Progress bar */}
-              <div className={`w-full ${D('bg-zinc-800','bg-zinc-200')} rounded-full h-2 mt-3 overflow-hidden`}>
-                <div
-                  className={`h-full transition-all duration-300 ${getProgressBarClass()}`}
-                  style={{ width: `${progressPercent}%` }}
-                />
+              <div className="w-full flex gap-1 mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={totalBrewSec} aria-valuenow={Math.min(elapsedSec, totalBrewSec)}>
+                {steps.map((st, idx) => {
+                  const end = steps[idx + 1]?.timeSec ?? totalBrewSec;
+                  const duration = end - st.timeSec;
+                  const filled = duration > 0 ? Math.min(100, Math.max(0, ((elapsedSec - st.timeSec) / duration) * 100)) : elapsedSec >= st.timeSec ? 100 : 0;
+                  return (
+                    <div
+                      key={idx}
+                      title={`${lang === 'hu' ? st.titleHu : st.titleEn} · ${formatTime(duration)}`}
+                      className={`h-2 min-w-1.5 rounded-full overflow-hidden ${D('bg-zinc-800', 'bg-zinc-200')}`}
+                      style={{ flex: `${Math.max(duration, 1)} 1 0` }}
+                    >
+                      <div className={`h-full ${getProgressBarClass()}`} style={{ width: `${filled}%` }} />
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
