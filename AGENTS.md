@@ -20,4 +20,5 @@
 
 ## Gotchas
 - `oxlint` config is `.oxlintrc.json` (not `.eslintrc`).
-- Only `scaleGrams` has a test; verify everything else manually in browser.
+- Only `scaleGrams` and the scale packet parser have tests; verify everything else manually in browser.
+- BOOKOO scale (`src/utils/scale.ts`) uses Web Bluetooth: no iOS Safari, use Bluefy there. The button is hidden where unsupported.

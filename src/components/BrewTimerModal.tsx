@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { Recipe, ThemeColor, RoastLevel } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
 import { getTempDisplay, scaleGrams } from '../data/brewers';
 import { sounds } from '../utils/audio';
 import { useModal } from '../utils/useModal';
+import { connectScale, getScaleWeight, scaleSupported, subscribeScale, tareScale } from '../utils/scale';
 import confetti from 'canvas-confetti';
-import { Play, Pause, RotateCcw, SkipForward, SkipBack, X, CheckCircle2, Clock, Droplet, Volume2, VolumeX } from 'lucide-react';
+import { Play, Pause, RotateCcw, SkipForward, SkipBack, X, CheckCircle2, Clock, Droplet, Volume2, VolumeX, Bluetooth } from 'lucide-react';
 
 interface BrewTimerModalProps {
   recipe: Recipe;
@@ -55,6 +56,18 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
 
   const startRef = useRef(saved.start); // wall-clock start, so the timer stays right when the tab is throttled
   const D = (dark: string, light: string) => (darkMode ? dark : light);
+
+  const scaleWeight = useSyncExternalStore(subscribeScale, getScaleWeight);
+  const [scaleError, setScaleError] = useState(false);
+
+  const handleConnectScale = async () => {
+    setScaleError(false);
+    try {
+      await connectScale();
+    } catch (error) {
+      if ((error as Error).name !== 'NotFoundError') setScaleError(true);
+    }
+  };
 
   const isColdBrew = recipe.id.includes('cold-brew');
   const tempDisplay = getTempDisplay(roastLevel, isColdBrew, lang);
@@ -140,11 +153,13 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   const toggleRun = () => {
     sounds.playKeyClick();
     if (isFinished) {
+      tareScale();
       seek(0);
       setIsFinished(false);
       setCurrentStepIndex(0);
       setIsRunning(true);
     } else {
+      if (!isRunning && elapsedSec === 0) tareScale();
       if (!isRunning) seek(elapsedSec);
       setIsRunning(!isRunning);
     }
@@ -258,6 +273,29 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
           </div>
         </div>
 
+        {scaleSupported() && (
+          scaleWeight === null ? (
+            <button
+              type="button"
+              onClick={handleConnectScale}
+              className={`flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl border text-xs font-mono cursor-pointer active:scale-95 transition-all ${D('border-zinc-800 bg-zinc-900 text-zinc-300', 'border-zinc-200 bg-zinc-100 text-zinc-700')}`}
+            >
+              <Bluetooth className="w-4 h-4" aria-hidden="true" />
+              {scaleError
+                ? (lang === 'hu' ? 'Nem sikerült, próbáld újra' : 'Connection failed, try again')
+                : (lang === 'hu' ? 'Mérleg csatlakoztatása' : 'Connect scale')}
+            </button>
+          ) : (
+            <div className={`flex items-baseline justify-center gap-2 min-h-11 px-4 py-2 rounded-xl border font-mono tabular-nums ${D('border-zinc-800 bg-zinc-900/60', 'border-zinc-200 bg-zinc-100')}`}>
+              <span className="text-xs text-zinc-500">{lang === 'hu' ? 'Mérleg' : 'Scale'}</span>
+              <span className={`text-2xl font-bold ${getThemeText()}`}>{scaleWeight.toFixed(1)}g</span>
+              {isActiveTimer && !!currentStep.waterTarget && (
+                <span className="text-sm text-zinc-500">/ {currentStep.waterTarget}g</span>
+              )}
+            </div>
+          )
+        )}
+
         {/* Big Digital Scale Chronometer or All Steps List */}
         {!isActiveTimer ? (
           <div className="flex flex-col gap-3">
@@ -308,6 +346,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
               onClick={() => {
                 sounds.playKeyClick();
                 setIsActiveTimer(true);
+                tareScale();
                 seek(0);
                 setIsRunning(true);
               }}

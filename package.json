@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node scripts/scaleGrams.test.ts",
+    "test": "node scripts/scaleGrams.test.ts && node scripts/scale.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {
