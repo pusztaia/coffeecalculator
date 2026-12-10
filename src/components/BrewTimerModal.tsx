@@ -58,14 +58,14 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   const D = (dark: string, light: string) => (darkMode ? dark : light);
 
   const scaleWeight = useSyncExternalStore(subscribeScale, getScaleWeight);
-  const [scaleError, setScaleError] = useState(false);
+  const [scaleError, setScaleError] = useState('');
 
   const handleConnectScale = async () => {
-    setScaleError(false);
+    setScaleError('');
     try {
       await connectScale();
     } catch (error) {
-      if ((error as Error).name !== 'NotFoundError') setScaleError(true);
+      setScaleError(String(error));
     }
   };
 
@@ -281,9 +281,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
               className={`flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl border text-xs font-mono cursor-pointer active:scale-95 transition-all ${D('border-zinc-800 bg-zinc-900 text-zinc-300', 'border-zinc-200 bg-zinc-100 text-zinc-700')}`}
             >
               <Bluetooth className="w-4 h-4" aria-hidden="true" />
-              {scaleError
-                ? (lang === 'hu' ? 'Nem sikerült, próbáld újra' : 'Connection failed, try again')
-                : (lang === 'hu' ? 'Mérleg csatlakoztatása' : 'Connect scale')}
+              {lang === 'hu' ? 'Mérleg csatlakoztatása' : 'Connect scale'}
             </button>
           ) : (
             <div className={`flex items-baseline justify-center gap-2 min-h-11 px-4 py-2 rounded-xl border font-mono tabular-nums ${D('border-zinc-800 bg-zinc-900/60', 'border-zinc-200 bg-zinc-100')}`}>
@@ -294,6 +292,10 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
               )}
             </div>
           )
+        )}
+
+        {scaleError && scaleWeight === null && (
+          <p role="alert" className="-mt-3 text-xs font-mono text-red-500 break-words">{scaleError}</p>
         )}
 
         {/* Big Digital Scale Chronometer or All Steps List */}
