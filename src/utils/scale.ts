@@ -1,7 +1,9 @@
 // BOOKOO Mini protocol: https://github.com/BooKooCode/OpenSource/blob/main/bookoo_mini_scale/protocols.md
-const SERVICE = 0x0ffe;
-const WEIGHT_CHAR = 0xff11;
-const COMMAND_CHAR = 0xff12;
+// Full 128-bit strings: Bluefy rejects the 16-bit numeric aliases.
+const uuid = (short: string) => `0000${short}-0000-1000-8000-00805f9b34fb`;
+const SERVICE = uuid('0ffe');
+const WEIGHT_CHAR = uuid('ff11');
+const COMMAND_CHAR = uuid('ff12');
 const TARE = new Uint8Array([0x03, 0x0a, 0x01, 0x00, 0x00, 0x08]);
 
 interface Characteristic extends EventTarget {
@@ -13,7 +15,7 @@ interface Characteristic extends EventTarget {
 interface Device extends EventTarget {
   gatt: {
     connect(): Promise<{
-      getPrimaryService(id: number): Promise<{ getCharacteristic(id: number): Promise<Characteristic> }>;
+      getPrimaryService(id: string): Promise<{ getCharacteristic(id: string): Promise<Characteristic> }>;
     }>;
     disconnect(): void;
   };
@@ -57,28 +59,35 @@ export function subscribeScale(listener: () => void) {
 }
 
 export async function connectScale() {
-  const device = await bluetooth()!.requestDevice({
-    filters: [{ namePrefix: 'BOOKOO' }, { services: [SERVICE] }],
-    optionalServices: [SERVICE],
-  });
-  device.addEventListener('gattserverdisconnected', () => {
-    command = null;
-    publish(null);
-  });
+  let step = 'select';
+  let device: Device | undefined;
   try {
+    device = await bluetooth()!.requestDevice({
+      filters: [{ namePrefix: 'BOOKOO' }, { services: [SERVICE] }],
+      optionalServices: [SERVICE],
+    });
+    device.addEventListener('gattserverdisconnected', () => {
+      command = null;
+      publish(null);
+    });
+    step = 'connect';
     const server = await device.gatt.connect();
+    step = 'service';
     const service = await server.getPrimaryService(SERVICE);
+    step = 'weight';
     const notify = await service.getCharacteristic(WEIGHT_CHAR);
     notify.addEventListener('characteristicvaluechanged', () => {
       const grams = notify.value ? parseWeight(notify.value) : null;
       if (grams !== null) publish(grams);
     });
+    step = 'notify';
     await notify.startNotifications();
+    step = 'command';
     command = await service.getCharacteristic(COMMAND_CHAR);
     publish(weight ?? 0);
   } catch (error) {
-    device.gatt.disconnect();
-    throw error;
+    device?.gatt.disconnect();
+    throw new Error(`${step}: ${String(error)}`);
   }
 }
 
