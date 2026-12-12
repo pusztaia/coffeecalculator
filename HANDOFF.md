@@ -1,6 +1,6 @@
 # HANDOFF – CoffeeCalculator
 
-Állapot: **v1.0.6**, a `main` a handoff commit, a GitHub Actions workflow sikeres, a változtatások élesben vannak.
+Állapot: **v1.0.7**, a legutóbbi funkció-commit `ede45bf` (v1.0.6), a GitHub Actions workflow sikeres, minden élesben van. A `main` azóta csak e fájl frissítésével lép tovább.
 Élő oldal: <https://pusztaia.github.io/coffeecalculator/> · Repó: `pusztaia/coffeecalculator`
 
 A tulajdonos magyarul ír és magyar válaszokat vár (jelentések is). A kód és a README angol.
@@ -45,9 +45,10 @@ docs/screenshots/              a README képei (375 px, angol felület)
 1. Bal felső logó = alkalmazás frissítése (service worker + cache törlés, újratöltés).
 2. **BOOKOO Themis Mini** mérleg: élő súly az időzítőben, a lépés célsúlya mellett; Indításkor tárázás (folytatáskor nem). Web Bluetooth: Chrome/Edge, iPhone-on **Bluefy** (Safari nem támogatja). A Bluefy csak a teljes 128 bites UUID-t érti, ezért a `scale.ts` ezeket használja. Kapcsolati hiba esetén a lépés neve + hiba látszik a gomb alatt.
 3. Nagyobb betű a futó időzítő lépéskártyáján.
-4. Verziókijelzés (Beállítások → About), csak a szám, pl. `v1.0.5`.
+4. Verziókijelzés (Beállítások → About), csak a szám, pl. `v1.0.7`.
 5. Részletes angol README képernyőképekkel.
 6. **Több daráló**: Timemore C2 (alap), Comandante C40 MK4, 1Zpresso JX, JX-Pro, K-Plus, K-Ultra. A beállítás teljes kattintásszámként tárolt, a 1Zpresso `rotation.number.tick` jelölést a `parseDial`/`formatSetting` alakítja. Új daráló = egy `build(...)` sor a `grinders.ts`-ben a 13 módszer tartományával. A számok az Honest Coffee Guide oldalról jönnek (egy forrás).
+7. A daráló kiválasztható a főoldalon is: az őrlési kártyán a daráló nevére koppintva a `GrinderPickerModal` nyílik, a Beállításokban lévő lista is megmaradt.
 
 ## Ismert nyitott pontok és kockázatok
 
