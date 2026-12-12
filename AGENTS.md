@@ -17,6 +17,7 @@
 - Font: Space Grotesk, loaded from Google Fonts in `index.html`. Shared surfaces: `.card`, `.hero`, `.cta` in `src/index.css`.
 - Dark mode via `.dark` class on root.
 - Reduced-motion handled in `src/index.css`.
+- Version: `package.json` `version` is shown in Settings. Bump the patch number (`npm version patch --no-git-tag-version`) with every commit.
 
 ## Gotchas
 - `oxlint` config is `.oxlintrc.json` (not `.eslintrc`).
