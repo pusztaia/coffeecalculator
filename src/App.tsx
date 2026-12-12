@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { BREWERS, MOKA_POT_SIZES } from './data/brewers';
+import { getGrinder } from './data/grinders';
 import type { Brewer, Recipe, DisplayField, AppSettings, RoastLevel, MokaPotSize, Strength } from './types/coffee';
 import { TRANSLATIONS } from './data/translations';
 import { DigitalDisplay } from './components/DigitalDisplay';
@@ -38,7 +39,7 @@ const COLD_BREW_BREWER = BREWERS.find((b) => b.id === 'cold-brew')!;
 export default function App() {
   // Application Settings
   const [settings, setSettings] = useState<AppSettings>(() => {
-    const defaults: AppSettings = { volumeUnit: 'g', soundEnabled: true, themeColor: 'amber', darkMode: false, lang: 'hu' };
+    const defaults: AppSettings = { volumeUnit: 'g', soundEnabled: true, themeColor: 'amber', darkMode: false, lang: 'hu', grinder: 'timemore-c2' };
     try {
       return { ...defaults, ...JSON.parse(localStorage.getItem('coffeecalc-settings') ?? '{}') };
     } catch {
@@ -531,6 +532,7 @@ export default function App() {
           roastLevel={roastLevel}
           onSelectRoast={setRoastLevel}
           grindSize={currentRecipe.grindSize}
+          grinder={getGrinder(settings.grinder)}
           brewerId={currentRecipe.id === 'aeropress-rapid-cold-brew' ? 'aeropress' : currentBrewer.id}
           themeColor={settings.themeColor}
           darkMode={settings.darkMode}

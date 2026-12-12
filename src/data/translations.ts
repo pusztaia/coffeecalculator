@@ -51,11 +51,13 @@ export const TRANSLATIONS = {
     tipColdBrew: 'Cold Brew tip: Coarse grind and 12–24h cold steeping extracts rich chocolatey sweetness with virtually zero bitterness or acidity!',
     themeLight: 'Light Mode',
     themeDark: 'Dark Mode',
-    grinderC2Max: 'Timemore Chestnut C2',
+    grinder: 'Grinder',
     grinderClicks: 'Clicks from Zero',
+    grinderDial: 'Dial setting (rotation.number.tick)',
     clicks: 'clicks',
     recommended: 'recommended',
     zeroPointNote: '0 = fully closed (avoid below 6 clicks to protect burrs)',
+    zeroPointNoteGeneric: 'Counted from zero (burrs just touching). Start from the recommended setting and adjust to taste.',
   },
   hu: {
     appTitle: 'CoffeeCalculator',
@@ -109,10 +111,12 @@ export const TRANSLATIONS = {
     tipColdBrew: 'Cold Brew tip: Durva őrléssel és hideg vízzel áztasd 12–24 órán át. Természetesen édeskés, selymes és kíméli a gyomrot!',
     themeLight: 'Világos Mód',
     themeDark: 'Sötét Mód',
-    grinderC2Max: 'Timemore Chestnut C2',
+    grinder: 'Daráló',
     grinderClicks: 'Kattintás nullától',
+    grinderDial: 'Beállítás (fordulat.szám.tick)',
     clicks: 'klikk',
     recommended: 'ajánlott',
     zeroPointNote: '0 = teljesen zárt (a kések védelmében 6 klikk alatt ne használd)',
+    zeroPointNoteGeneric: 'Nullától számolva (a kések éppen összeérnek). Indulj az ajánlott értéktől, és ízlés szerint állítsd.',
   }
 };

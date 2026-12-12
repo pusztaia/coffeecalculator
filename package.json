@@ -1,13 +1,13 @@
 {
   "name": "coffeecalculator",
   "private": true,
-  "version": "1.0.3",
+  "version": "1.0.4",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node scripts/scaleGrams.test.ts && node scripts/scale.test.ts",
+    "test": "node scripts/scaleGrams.test.ts && node scripts/scale.test.ts && node scripts/grinders.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

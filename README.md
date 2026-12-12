@@ -38,7 +38,7 @@ A kitchen-scale style **coffee ratio calculator** and **step-by-step brew timer*
 | **Calculator** | Type the coffee dose and get the water, or type the water and get the dose. Four strength presets per brewer and a fine ratio control in 0.5 steps. |
 | **Recipes** | Famous recipes from James Hoffmann, Tim Wendelboe, Tetsu Kasuya, Alan Adler and more. Every gram in the instructions is rescaled to your dose. |
 | **Brew timer** | Phase-by-phase timer with a bar split by phase duration, water targets, chimes and confetti at the end. Long cold brews keep running when you close the app. |
-| **Grind guide** | Roast level, water temperature and grind size in one place, with click counts for the **Timemore Chestnut C2** grinder. |
+| **Grind guide** | Roast level, water temperature and grind size in one place, with settings for your grinder: **Timemore C2**, **Comandante C40**, or a **1Zpresso** JX, JX-Pro, K-Plus or K-Ultra. |
 | **Moka pot** | Cup size selector that sets the basket dose, boiler water and the expected yield. |
 | **BOOKOO scale** | Live weight from a Themis Mini, shown next to the water target of the current step. Tares automatically when you start. |
 | **Look and feel** | Light and dark theme, three display glow colors, grams or millilitres, English and Hungarian interface. |
@@ -181,10 +181,25 @@ Below the keypad you find:
   | Dark | 84–88 °C |
 
 - **Grind size** from fine to coarse, as a read-only scale that follows your brewer and roast.
-- **Timemore Chestnut C2 clicks.** A recommended range for your brewer and roast, a counter you can fine tune with − and +, and a bar showing where you are on the dial. Zero is fully closed, and the app warns you against going below 6 clicks to protect the burrs.
-- **Honest Coffee Guide.** A dropdown with the click ranges for all 13 methods: Turkish, espresso, V60, AeroPress, Moka pot, pour over, siphon, filter machine, French press, cupping, cold brew, cold drip and steep-and-release.
+- **Your grinder.** Choose it in the settings (see [Supported grinders](#supported-grinders)). The card shows the recommended setting for your brewer and roast, a counter you can fine tune with − and +, and a bar showing where you are on the dial. Zero is fully closed. For the Timemore C2 the app also warns you against going below 6 clicks to protect the burrs.
+- **Honest Coffee Guide.** A dropdown with the settings of your grinder for all 13 methods: Turkish, espresso, V60, AeroPress, Moka pot, pour over, siphon, filter machine, French press, cupping, cold brew, cold drip and steep-and-release.
 
 <br clear="right">
+
+### Supported grinders
+
+| Grinder | Setting format |
+|---|---|
+| Timemore Chestnut C2 (default) | clicks from zero |
+| Comandante C40 MK4 | clicks from zero |
+| 1Zpresso JX | `rotation.number.tick` |
+| 1Zpresso JX-Pro | `rotation.number.tick` |
+| 1Zpresso K-Plus | `rotation.number.tick` |
+| 1Zpresso K-Ultra | `rotation.number.tick` |
+
+For a 1Zpresso grinder, `1.3.2` means one full rotation from zero, then the 3rd number on the dial, then the 2nd tick. The **−** and **+** buttons move one tick at a time.
+
+Every grinder has its own table for the 13 methods, taken from the [Honest Coffee Guide](https://honestcoffeeguide.com). The roast level picks the lower, middle or upper third of the range for your method. Treat the numbers as **starting points**: burr wear, the zero calibration of your grinder and your beans move the result, so taste and adjust.
 
 ---
 
@@ -248,6 +263,7 @@ After the first visit the app files are cached by a service worker, so it opens 
 Open the gear icon to change:
 
 - **Language:** English or Hungarian.
+- **Grinder:** the grinder the guide shows settings for.
 - **Display glow color:** amber, phosphor green or pearl white.
 - **Volume unit:** grams or millilitres.
 - **Haptic and audio feedback:** switch the sounds on or off (the speaker button in the header and in the timer does the same).
@@ -279,7 +295,7 @@ Open <http://localhost:5173>.
 | `npm run build` | Type check (`tsc -b`) and build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run oxlint |
-| `npm test` | Run the unit tests (gram scaling and the scale packet parser) |
+| `npm test` | Run the unit tests (gram scaling, the scale packet parser and the grinder tables) |
 
 The `dist/` folder can be served by any static host (GitHub Pages, Netlify, Vercel).
 
@@ -314,11 +330,12 @@ src/
     DigitalDisplay.tsx     coffee and water display
     Keypad.tsx             on-screen keypad
     MokaPotCupSelector.tsx moka cup sizes
-    RoastGrindGuide.tsx    roast, temperature, grind and click guide
+    RoastGrindGuide.tsx    roast, temperature, grind and grinder setting guide
     SettingsModal.tsx      language, theme, units, sound, version
     BrewerArtwork.tsx      brewer illustrations
   data/
-    brewers.ts             brewers, recipes, grind data, gram scaling
+    brewers.ts             brewers, recipes, gram scaling
+    grinders.ts            grinder tables and setting conversion
     translations.ts        English and Hungarian texts
   types/coffee.ts          shared types
   utils/
@@ -331,6 +348,7 @@ public/
 scripts/
   scaleGrams.test.ts       tests for gram scaling
   scale.test.ts            tests for the scale packet parser
+  grinders.test.ts         tests for the grinder tables
 docs/screenshots/          images used in this README
 ```
 

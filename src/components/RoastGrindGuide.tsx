@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import type { RoastLevel, GrindSize, ThemeColor } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
-import { getC2Clicks, getTempDisplay, HONEST_COFFEE_METHODS, calculateThirds } from '../data/brewers';
+import { getTempDisplay } from '../data/brewers';
+import { BREW_METHODS, calculateThirds, describeSetting, formatRange, formatSetting, getGrinderSetting } from '../data/grinders';
+import type { Grinder } from '../data/grinders';
 import { Thermometer, Gauge, Disc3, Minus, Plus, AlertTriangle } from 'lucide-react';
 import { sounds } from '../utils/audio';
 
@@ -9,6 +11,7 @@ interface RoastGrindGuideProps {
   roastLevel: RoastLevel;
   onSelectRoast: (roast: RoastLevel) => void;
   grindSize: GrindSize;
+  grinder: Grinder;
   brewerId: string;
   themeColor: ThemeColor;
   darkMode: boolean;
@@ -20,6 +23,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   roastLevel,
   onSelectRoast,
   grindSize,
+  grinder,
   brewerId,
   themeColor,
   darkMode,
@@ -27,13 +31,17 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   lang,
 }) => {
   const t = TRANSLATIONS[lang];
-  const c2Data = getC2Clicks(roastLevel, brewerId);
-  const currentKey = `${roastLevel}-${brewerId}`;
+  const setting = getGrinderSetting(grinder, roastLevel, brewerId);
+  const currentKey = `${grinder.id}-${roastLevel}-${brewerId}`;
+  const unit = grinder.dial ? '' : ` ${t.clicks}`;
+  const rangeLabel = (roast: RoastLevel) => {
+    const r = getGrinderSetting(grinder, roast, brewerId);
+    return formatRange(grinder, r.min, r.max);
+  };
 
-  // User's custom click offset if they fine-tune their Timemore C2
   const [userClicks, setUserClicks] = useState<{ key: string; clicks: number } | null>(null);
   const [showAllMethods, setShowAllMethods] = useState(false);
-  const customClicks = userClicks?.key === currentKey ? userClicks.clicks : c2Data.recommended;
+  const customClicks = userClicks?.key === currentKey ? userClicks.clicks : setting.recommended;
 
   const grindSizes: { id: GrindSize; label: string; dots: number }[] = [
     { id: 'fine', label: t.fine, dots: 2 },
@@ -69,7 +77,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
     sounds.playKeyClick();
     setUserClicks({
       key: currentKey,
-      clicks: Math.max(6, Math.min(30, customClicks + delta)),
+      clicks: Math.max(grinder.floor, Math.min(grinder.ceiling, customClicks + delta)),
     });
   };
 
@@ -121,7 +129,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                   </span>
                 </div>
                 <div className="text-[10px] opacity-75 font-mono mt-0.5">
-                  {getC2Clicks(level, brewerId).recommended} {t.clicks}
+                  {formatSetting(grinder, getGrinderSetting(grinder, level, brewerId).recommended)}{unit}
                 </div>
               </button>
             );
@@ -173,29 +181,29 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
         </div>
       </div>
 
-        {/* 3. TIMEMORE CHESTNUT C2 DEDICATED DIAL & CLICK CARD */}
+        {/* 3. Selected grinder: setting and click card */}
         <div className={`p-3 rounded-xl border flex flex-col gap-2 ${subCardBg}`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-500">
               <Disc3 className="w-4 h-4 animate-[spin_6s_linear_infinite]" />
-              <span>{t.grinderC2Max}</span>
+              <span>{grinder.name}</span>
             </div>
             <span className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              {lang === 'hu' ? c2Data.descHu : c2Data.descEn}
+              {describeSetting(grinder, roastLevel, brewerId, lang)}
             </span>
           </div>
 
         <div className="flex items-center justify-between bg-zinc-950/20 p-2.5 rounded-lg border border-zinc-800/40">
           <div>
             <span className={`text-[11px] block font-medium ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              {t.grinderClicks}:
+              {grinder.dial ? t.grinderDial : t.grinderClicks}:
             </span>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <span className="text-2xl font-bold font-mono text-amber-500">
-                {customClicks}
+                {formatSetting(grinder, customClicks)}
               </span>
               <span className={`text-xs ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                {t.clicks} ({t.recommended}: {c2Data.min === c2Data.max ? c2Data.recommended : `${c2Data.min}–${c2Data.max}`})
+                {unit.trim()} ({t.recommended}: {formatRange(grinder, setting.min, setting.max)})
               </span>
             </div>
           </div>
@@ -228,19 +236,15 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
 
         {/* Quick Roast & Clicks Reference Guide for Current Grind Size / Brewer */}
         {(() => {
-          const lightData = getC2Clicks('light', brewerId);
-          const mediumData = getC2Clicks('medium', brewerId);
-          const darkData = getC2Clicks('dark', brewerId);
-
-          const lightLabel = lightData.min === lightData.max ? `${lightData.recommended}` : `${lightData.min}–${lightData.max}`;
-          const mediumLabel = mediumData.min === mediumData.max ? `${mediumData.recommended}` : `${mediumData.min}–${mediumData.max}`;
-          const darkLabel = darkData.min === darkData.max ? `${darkData.recommended}` : `${darkData.min}–${darkData.max}`;
+          const lightLabel = rangeLabel('light');
+          const mediumLabel = rangeLabel('medium');
+          const darkLabel = rangeLabel('dark');
 
           return (
             <div className={`flex flex-wrap items-center gap-1.5 text-[10px] p-2 rounded-lg border ${
               darkMode ? 'bg-zinc-900/80 border-zinc-800 text-zinc-300' : 'bg-zinc-100 border-zinc-200 text-zinc-700'
             }`}>
-              <span className="font-semibold text-amber-500">Timemore C2:</span>
+              <span className="font-semibold text-amber-500">{grinder.short}:</span>
               <button
                 type="button"
                 onClick={() => {
@@ -253,7 +257,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                     : 'opacity-70 hover:opacity-100'
                 }`}
               >
-                {lightLabel} {t.clicks} ({t.lightRoast})
+                {lightLabel}{unit} ({t.lightRoast})
               </button>
               <span>•</span>
               <button
@@ -268,7 +272,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                     : 'opacity-70 hover:opacity-100'
                 }`}
               >
-                {mediumLabel} {t.clicks} ({t.mediumRoast})
+                {mediumLabel}{unit} ({t.mediumRoast})
               </button>
               <span>•</span>
               <button
@@ -283,23 +287,23 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                     : 'opacity-70 hover:opacity-100'
                 }`}
               >
-                {darkLabel} {t.clicks} ({t.darkRoast})
+                {darkLabel}{unit} ({t.darkRoast})
               </button>
             </div>
           );
         })()}
 
-        {/* Visual Clicks Position Slider Track (Honest Coffee Guide: 6 to 30 clicks) */}
+        {/* Visual setting position slider track */}
         {(() => {
-          const data = { min: 6, max: 30 };
+          const data = { min: grinder.floor, max: grinder.ceiling };
           const range = data.max - data.min;
           return (
             <div className="px-1 pt-1">
               <div className="flex items-center justify-between text-[9px] font-mono opacity-60 mb-1">
-                <span>{data.min} (Min)</span>
-                <span>{Math.floor(data.min + range / 3)} (Light)</span>
-                <span>{Math.floor(data.min + (2 * range) / 3)} (Medium)</span>
-                <span>{data.max} (Max)</span>
+                <span>{formatSetting(grinder, data.min)} (Min)</span>
+                <span>{formatSetting(grinder, Math.floor(data.min + range / 3))} (Light)</span>
+                <span>{formatSetting(grinder, Math.floor(data.min + (2 * range) / 3))} (Medium)</span>
+                <span>{formatSetting(grinder, data.max)} (Max)</span>
               </div>
               <div className="w-full bg-zinc-700/30 rounded-full h-1.5 relative overflow-hidden">
                 <div
@@ -313,7 +317,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
 
         <div className={`flex items-center gap-1.5 text-[11px] italic pt-1 ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
           <AlertTriangle className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
-          <span>{t.zeroPointNote}</span>
+          <span>{grinder.protectBurrs ? t.zeroPointNote : t.zeroPointNoteGeneric}</span>
         </div>
 
         {/* Honest Coffee Guide Complete Table Toggle */}
@@ -347,10 +351,11 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                 <span className="text-center text-amber-700">{lang === 'hu' ? 'Sötét (3/3)' : 'Dark (3/3)'}</span>
               </div>
               <div className="divide-y divide-zinc-800/40 max-h-56 overflow-y-auto">
-                {HONEST_COFFEE_METHODS.map((m) => {
-                  const l = calculateThirds(m.min, m.max, 'light');
-                  const med = calculateThirds(m.min, m.max, 'medium');
-                  const d = calculateThirds(m.min, m.max, 'dark');
+                {BREW_METHODS.map((m) => {
+                  const [lo, hi] = grinder.ranges[m.id];
+                  const l = calculateThirds(lo, hi, 'light');
+                  const med = calculateThirds(lo, hi, 'medium');
+                  const d = calculateThirds(lo, hi, 'dark');
 
                   return (
                     <div
@@ -361,16 +366,16 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                     >
                       <div className="col-span-2">
                         <span className="font-semibold block">{lang === 'hu' ? m.nameHu : m.nameEn}</span>
-                        <span className="text-[9px] opacity-60">({m.min}–{m.max})</span>
+                        <span className="text-[9px] opacity-60">({formatRange(grinder, lo, hi)})</span>
                       </div>
                       <span className="text-center font-bold text-amber-500">
-                        {l.min === l.max ? l.min : `${l.min}–${l.max}`}
+                        {formatRange(grinder, l.min, l.max)}
                       </span>
                       <span className="text-center font-bold text-amber-600">
-                        {med.min === med.max ? med.min : `${med.min}–${med.max}`}
+                        {formatRange(grinder, med.min, med.max)}
                       </span>
                       <span className="text-center font-bold text-amber-700">
-                        {d.min === d.max ? d.min : `${d.min}–${d.max}`}
+                        {formatRange(grinder, d.min, d.max)}
                       </span>
                     </div>
                   );

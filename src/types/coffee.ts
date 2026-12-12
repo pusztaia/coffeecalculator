@@ -71,4 +71,5 @@ export interface AppSettings {
   themeColor: ThemeColor;
   darkMode: boolean;
   lang: 'hu' | 'en';
+  grinder: string;
 }

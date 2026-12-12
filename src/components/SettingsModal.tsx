@@ -1,6 +1,7 @@
 import React from 'react';
 import type { AppSettings, ThemeColor } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
+import { GRINDERS } from '../data/grinders';
 import { useModal } from '../utils/useModal';
 import { X, Volume2, VolumeX, Moon, Sun, Globe, Settings as SettingsIcon } from 'lucide-react';
 
@@ -107,6 +108,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               );
             })}
           </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 pt-2 border-t border-zinc-200 dark:border-zinc-900 font-mono text-xs">
+          <label htmlFor="grinder-select" className="text-zinc-600 dark:text-zinc-400">{t.grinder}</label>
+          <select
+            id="grinder-select"
+            value={settings.grinder}
+            onChange={(e) => onUpdateSettings({ grinder: e.target.value })}
+            className="min-h-11 max-w-[60%] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 px-3 py-2 font-semibold text-zinc-900 dark:text-zinc-100 cursor-pointer"
+          >
+            {GRINDERS.map((g) => (
+              <option key={g.id} value={g.id}>{g.name}</option>
+            ))}
+          </select>
         </div>
 
         {/* Units Configuration */}
