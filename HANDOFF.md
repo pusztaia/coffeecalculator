@@ -1,6 +1,6 @@
 # HANDOFF – CoffeeCalculator
 
-Állapot: **v1.0.7**, a legutóbbi funkció-commit `ede45bf` (v1.0.6), a GitHub Actions workflow sikeres, minden élesben van. A `main` azóta csak e fájl frissítésével lép tovább.
+Állapot: **v1.0.8** (DF64V2 daráló hozzáadva), a legutóbbi ellenőrzéskor a GitHub Actions workflow sikeres volt, élesben van.
 Élő oldal: <https://pusztaia.github.io/coffeecalculator/> · Repó: `pusztaia/coffeecalculator`
 
 A tulajdonos magyarul ír és magyar válaszokat vár (jelentések is). A kód és a README angol.
@@ -48,7 +48,8 @@ docs/screenshots/              a README képei (375 px, angol felület)
 4. Verziókijelzés (Beállítások → About), csak a szám, pl. `v1.0.7`.
 5. Részletes angol README képernyőképekkel.
 6. **Több daráló**: Timemore C2 (alap), Comandante C40 MK4, 1Zpresso JX, JX-Pro, K-Plus, K-Ultra. A beállítás teljes kattintásszámként tárolt, a 1Zpresso `rotation.number.tick` jelölést a `parseDial`/`formatSetting` alakítja. Új daráló = egy `build(...)` sor a `grinders.ts`-ben a 13 módszer tartományával. A számok az Honest Coffee Guide oldalról jönnek (egy forrás).
-7. A daráló kiválasztható a főoldalon is: az őrlési kártyán a daráló nevére koppintva a `GrinderPickerModal` nyílik, a Beállításokban lévő lista is megmaradt.
+7. **DF64V2** (SSP Sweet Lab) daráló: 0–90 lépéses skála, RPM-ajánlás pörkölésenként (világos 900, közepes 1200, sötét 1400; csak 800–1800 közötti érték ajánlott). A számok a gyári DF64V Honest Coffee Guide táblából jönnek, SSP-specifikus forrás nincs. A kések bejáratásáról szóló figyelmeztetést a tulajdonos kérésére kivettem. A `Grinder` típusban új mezők: `unit`, `hint`, `rpm`.
+8. A daráló kiválasztható a főoldalon is: az őrlési kártyán a daráló nevére koppintva a `GrinderPickerModal` nyílik, a Beállításokban lévő lista is megmaradt.
 
 ## Ismert nyitott pontok és kockázatok
 

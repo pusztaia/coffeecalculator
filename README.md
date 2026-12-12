@@ -38,7 +38,7 @@ A kitchen-scale style **coffee ratio calculator** and **step-by-step brew timer*
 | **Calculator** | Type the coffee dose and get the water, or type the water and get the dose. Four strength presets per brewer and a fine ratio control in 0.5 steps. |
 | **Recipes** | Famous recipes from James Hoffmann, Tim Wendelboe, Tetsu Kasuya, Alan Adler and more. Every gram in the instructions is rescaled to your dose. |
 | **Brew timer** | Phase-by-phase timer with a bar split by phase duration, water targets, chimes and confetti at the end. Long cold brews keep running when you close the app. |
-| **Grind guide** | Roast level, water temperature and grind size in one place, with settings for your grinder: **Timemore C2**, **Comandante C40**, or a **1Zpresso** JX, JX-Pro, K-Plus or K-Ultra. |
+| **Grind guide** | Roast level, water temperature and grind size in one place, with settings for your grinder: **Timemore C2**, **Comandante C40**, a **1Zpresso** JX, JX-Pro, K-Plus or K-Ultra, or the **DF64V2**. |
 | **Moka pot** | Cup size selector that sets the basket dose, boiler water and the expected yield. |
 | **BOOKOO scale** | Live weight from a Themis Mini, shown next to the water target of the current step. Tares automatically when you start. |
 | **Look and feel** | Light and dark theme, three display glow colors, grams or millilitres, English and Hungarian interface. |
@@ -196,10 +196,13 @@ Below the keypad you find:
 | 1Zpresso JX-Pro | `rotation.number.tick` |
 | 1Zpresso K-Plus | `rotation.number.tick` |
 | 1Zpresso K-Ultra | `rotation.number.tick` |
+| DF64V2 (SSP Sweet Lab burrs) | grind scale steps 0–90, plus an RPM recommendation |
 
 For a 1Zpresso grinder, `1.3.2` means one full rotation from zero, then the 3rd number on the dial, then the 2nd tick. The **−** and **+** buttons move one tick at a time.
 
-Every grinder has its own table for the 13 methods, taken from the [Honest Coffee Guide](https://honestcoffeeguide.com). The roast level picks the lower, middle or upper third of the range for your method. Treat the numbers as **starting points**: burr wear, the zero calibration of your grinder and your beans move the result, so taste and adjust.
+Every grinder has its own table for the 13 methods, taken from the [Honest Coffee Guide](https://honestcoffeeguide.com). The roast level picks the lower, middle or upper third of the range for your method. **DF64V2.** A single-dose flat-burr grinder with variable speed. The guide gives the setting in scale steps (0–90) and names the RPM it assumes: **900 RPM** for light, **1200** for medium and **1400** for dark roasts. The range you can set is 800–1800 RPM, and the app only recommends values inside it. 800–1000 RPM gives fewer fines and more clarity (light roasts, turbo shots), 1200 and above gives more fines, more body and a syrupy texture.
+
+Treat the numbers as **starting points**: burr wear, the zero calibration of your grinder and your beans move the result, so taste and adjust.
 
 ---
 
@@ -336,7 +339,7 @@ src/
     BrewerArtwork.tsx      brewer illustrations
   data/
     brewers.ts             brewers, recipes, gram scaling
-    grinders.ts            grinder tables and setting conversion
+    grinders.ts            grinder tables, setting conversion and RPM advice
     translations.ts        English and Hungarian texts
   types/coffee.ts          shared types
   utils/

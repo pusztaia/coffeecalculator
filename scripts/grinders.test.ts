@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BREW_METHODS, GRINDERS, formatSetting, getGrinder, getGrinderSetting, parseDial } from '../src/data/grinders.ts';
+import { BREW_METHODS, GRINDERS, describeSetting, formatSetting, getGrinder, getGrinderSetting, getRpm, parseDial } from '../src/data/grinders.ts';
 
 for (const g of GRINDERS) {
   for (const m of BREW_METHODS) {
@@ -30,5 +30,17 @@ assert.equal(formatSetting(jxPro, parseDial('3.7.3', jxPro.dial!)), '3.7.3');
 assert.equal(parseDial('1.0.0', jxPro.dial!), 40);
 
 assert.equal(getGrinder('nope').id, 'timemore-c2');
+
+const df64 = getGrinder('df64v2');
+assert.deepEqual(df64.ranges['espresso'], [8, 27]);
+assert.equal(df64.ceiling, 90);
+for (const roast of ['light', 'medium', 'dark'] as const) {
+  const rpm = getRpm(df64, roast)!;
+  assert.ok(rpm >= 800 && rpm <= 1800, roast);
+}
+assert.ok(getRpm(df64, 'light')! <= 1000);
+assert.ok(getRpm(df64, 'medium')! >= 1200 && getRpm(df64, 'dark')! >= 1200);
+assert.equal(getRpm(getGrinder('timemore-c2'), 'light'), undefined);
+assert.match(describeSetting(df64, 'light', 'aeropress', 'en'), /steps.*900 RPM/);
 
 console.log('ok');

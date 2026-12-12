@@ -53,7 +53,7 @@ export const GrinderPickerModal: React.FC<GrinderPickerModalProps> = ({ currentG
                 <span className="flex flex-col">
                   <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{g.name}</span>
                   <span className="text-[11px] text-zinc-500">
-                    {g.dial ? 'rotation.number.tick' : lang === 'hu' ? 'kattintás nullától' : 'clicks from zero'}
+                    {g.hint?.[lang] ?? (g.dial ? 'rotation.number.tick' : lang === 'hu' ? 'kattintás nullától' : 'clicks from zero')}
                   </span>
                 </span>
                 {isSelected && (

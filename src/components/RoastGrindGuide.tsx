@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { RoastLevel, GrindSize, ThemeColor } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
 import { getTempDisplay } from '../data/brewers';
-import { BREW_METHODS, calculateThirds, describeSetting, formatRange, formatSetting, getGrinderSetting } from '../data/grinders';
+import { BREW_METHODS, calculateThirds, describeSetting, formatRange, formatSetting, getGrinderSetting, getRpm, unitLabel } from '../data/grinders';
 import type { Grinder } from '../data/grinders';
 import { Thermometer, Gauge, Disc3, Minus, Plus, AlertTriangle, ChevronDown } from 'lucide-react';
 import { sounds } from '../utils/audio';
@@ -35,7 +35,8 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   const t = TRANSLATIONS[lang];
   const setting = getGrinderSetting(grinder, roastLevel, brewerId);
   const currentKey = `${grinder.id}-${roastLevel}-${brewerId}`;
-  const unit = grinder.dial ? '' : ` ${t.clicks}`;
+  const unit = unitLabel(grinder, lang, t.clicks);
+  const rpmNow = getRpm(grinder, roastLevel);
   const rangeLabel = (roast: RoastLevel) => {
     const r = getGrinderSetting(grinder, roast, brewerId);
     return formatRange(grinder, r.min, r.max);
@@ -131,7 +132,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                   </span>
                 </div>
                 <div className="text-[10px] opacity-75 font-mono mt-0.5">
-                  {formatSetting(grinder, getGrinderSetting(grinder, level, brewerId).recommended)}{unit}
+                  {formatSetting(grinder, getGrinderSetting(grinder, level, brewerId).recommended)}{unit}{getRpm(grinder, level) ? ` · ${getRpm(grinder, level)} RPM` : ''}
                 </div>
               </button>
             );
@@ -207,7 +208,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
         <div className="flex items-center justify-between bg-zinc-950/20 p-2.5 rounded-lg border border-zinc-800/40">
           <div>
             <span className={`text-[11px] block font-medium ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              {grinder.dial ? t.grinderDial : t.grinderClicks}:
+              {grinder.dial ? t.grinderDial : grinder.unit ? t.grinderSteps : t.grinderClicks}:
             </span>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <span className="text-2xl font-bold font-mono text-amber-500">
@@ -244,6 +245,21 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
             </button>
           </div>
         </div>
+
+        {grinder.rpm && rpmNow && (
+          <div className={`flex flex-col gap-1 text-[11px] p-2 rounded-lg border ${darkMode ? 'bg-zinc-900/80 border-zinc-800 text-zinc-300' : 'bg-zinc-100 border-zinc-200 text-zinc-700'}`}>
+            <span className="font-semibold text-amber-500">
+              {lang === 'hu'
+                ? `Az ajánlás ${rpmNow} RPM-et feltételez (állítható: ${grinder.rpm.min}–${grinder.rpm.max})`
+                : `Settings assume ${rpmNow} RPM (adjustable ${grinder.rpm.min}–${grinder.rpm.max})`}
+            </span>
+            <span>{grinder.rpm.low[lang]}</span>
+            <span>{grinder.rpm.high[lang]}</span>
+            <span className="opacity-75">
+              {lang === 'hu' ? 'Világos' : 'Light'} {grinder.rpm.byRoast.light} · {lang === 'hu' ? 'Közepes' : 'Medium'} {grinder.rpm.byRoast.medium} · {lang === 'hu' ? 'Sötét' : 'Dark'} {grinder.rpm.byRoast.dark} RPM
+            </span>
+          </div>
+        )}
 
         {/* Quick Roast & Clicks Reference Guide for Current Grind Size / Brewer */}
         {(() => {
@@ -326,10 +342,12 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
           );
         })()}
 
-        <div className={`flex items-center gap-1.5 text-[11px] italic pt-1 ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
-          <AlertTriangle className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
-          <span>{grinder.protectBurrs ? t.zeroPointNote : t.zeroPointNoteGeneric}</span>
-        </div>
+        {!grinder.unit && (
+          <div className={`flex items-center gap-1.5 text-[11px] italic pt-1 ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+            <span>{grinder.protectBurrs ? t.zeroPointNote : t.zeroPointNoteGeneric}</span>
+          </div>
+        )}
 
         {/* Honest Coffee Guide Complete Table Toggle */}
         <div className="pt-1 border-t border-zinc-800/20">

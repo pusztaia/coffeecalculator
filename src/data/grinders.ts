@@ -6,7 +6,8 @@ export type GrinderId =
   | '1zpresso-jx'
   | '1zpresso-jx-pro'
   | '1zpresso-k-plus'
-  | '1zpresso-k-ultra';
+  | '1zpresso-k-ultra'
+  | 'df64v2';
 
 export interface BrewMethod {
   id: string;
@@ -30,11 +31,19 @@ export const BREW_METHODS: BrewMethod[] = [
   { id: 'steep-release', nameEn: 'Steep-and-release', nameHu: 'Steep-and-release' },
 ];
 
+interface Text {
+  en: string;
+  hu: string;
+}
+
 export interface Grinder {
   id: GrinderId;
   name: string;
   short: string;
   dial?: { numbers: number; ticks: number };
+  unit?: Text;
+  hint?: Text;
+  rpm?: { min: number; max: number; byRoast: Record<RoastLevel, number>; low: Text; high: Text };
   protectBurrs: boolean;
   floor: number;
   ceiling: number;
@@ -64,9 +73,9 @@ const build = (
   name: string,
   short: string,
   table: string,
-  options: { dial?: { numbers: number; ticks: number }; floor?: number } = {}
+  options: Partial<Pick<Grinder, 'dial' | 'unit' | 'hint' | 'rpm'>> & { floor?: number } = {}
 ): Grinder => {
-  const { dial, floor } = options;
+  const { dial, floor, ...extra } = options;
   const ranges: Record<string, [number, number]> = {};
   table.split(' ').forEach((pair, i) => {
     const [a, b] = pair.split('-').map((p) => (dial ? parseDial(p, dial) : Number(p)));
@@ -78,6 +87,7 @@ const build = (
     name,
     short,
     dial,
+    ...extra,
     protectBurrs: floor !== undefined,
     floor: floor ?? Math.min(...all),
     ceiling: Math.max(...all),
@@ -92,6 +102,29 @@ export const GRINDERS: Grinder[] = [
   build('1zpresso-jx-pro', '1Zpresso JX-Pro', 'JX-Pro', '0.2.1-1.2.0 1.0.0-2.0.3 2.2.0-3.8.1 1.7.2-5.0.0 1.9.3-3.6.0 2.2.2-5.0.0 2.0.2-4.3.2 1.6.2-4.9.0 3.7.3-5.0.0 2.5.1-4.6.1 4.3.3-5.0.0 4.5.0-5.0.0 2.4.3-4.5.0', { dial: { numbers: 10, ticks: 4 } }),
   build('1zpresso-k-plus', '1Zpresso K-Plus', 'K-Plus', '0.0.5-0.2.6 0.2.2-0.4.5 0.4.9-0.8.4 0.3.9-1.2.5 0.4.4-0.7.9 0.5.0-1.2.1 0.4.6-1.0.6 0.3.7-1.1.8 0.8.4-1.6.6 0.5.6-1.1.2 1.0.7-1.7.0 1.0.9-1.6.2 0.5.5-1.0.9', { dial: { numbers: 9, ticks: 10 } }),
   build('1zpresso-k-ultra', '1Zpresso K-Ultra', 'K-Ultra', '0.0.6-0.2.8 0.2.4-0.5 0.5.3-0.9.2 0.4.3-1 0.4.8-0.8.6 0.5.4-1 0.5-1 0.4-1 0.9.1-1 0.6.1-1 1-1 1-1 0.6-1', { dial: { numbers: 10, ticks: 10 } }),
+  build(
+    'df64v2',
+    'DF64V2 (SSP Sweet Lab)',
+    'DF64V2',
+    '0-11 8-27 30-59 22-85 26-55 31-82 27-69 20-79 59-90 36-74 70-90 72-90 35-72',
+    {
+      unit: { en: 'steps', hu: 'lépés' },
+      hint: { en: 'grind scale 0–90 + RPM 800–1800', hu: 'őrlési skála 0–90 + RPM 800–1800' },
+      rpm: {
+        min: 800,
+        max: 1800,
+        byRoast: { light: 900, medium: 1200, dark: 1400 },
+        low: {
+          en: '800–1000 RPM: fewer fines, higher clarity (light roasts, turbo shots).',
+          hu: '800–1000 RPM: kevesebb por, nagyobb tisztaság (világos pörkölés, turbó shot).',
+        },
+        high: {
+          en: '1200 RPM and above: more fines, more body, syrupy texture.',
+          hu: '1200 RPM felett: több por, testesebb, szirupos állag.',
+        },
+      },
+    }
+  ),
 ];
 
 export const getGrinder = (id: string) => GRINDERS.find((g) => g.id === id) ?? GRINDERS[0];
@@ -109,6 +142,11 @@ export const calculateThirds = (min: number, max: number, roast: RoastLevel = 'm
   return { min: lo, max: hi, recommended: Math.round((lo + hi) / 2) };
 };
 
+export const getRpm = (grinder: Grinder, roast: RoastLevel) => grinder.rpm?.byRoast[roast];
+
+export const unitLabel = (grinder: Grinder, lang: 'hu' | 'en', clicks: string) =>
+  grinder.dial ? '' : ` ${grinder.unit?.[lang] ?? clicks}`;
+
 export const methodIdForBrewer = (brewerId: string) => (brewerId === 'aeropress-inverted' ? 'aeropress' : brewerId);
 
 export const getGrinderSetting = (grinder: Grinder, roast: RoastLevel, brewerId: string) => {
@@ -124,10 +162,11 @@ export const describeSetting = (
 ) => {
   const method = BREW_METHODS.find((m) => m.id === methodIdForBrewer(brewerId))!;
   const { min, max } = getGrinderSetting(grinder, roast, brewerId);
-  const unit = grinder.dial ? '' : lang === 'hu' ? ' klikk' : ' clicks';
+  const unit = unitLabel(grinder, lang, lang === 'hu' ? 'klikk' : 'clicks');
+  const rpm = getRpm(grinder, roast);
   const third = {
     hu: { light: 'Alsó harmad (Light)', medium: 'Középső harmad (Medium)', dark: 'Felső harmad (Dark)' },
     en: { light: 'Lower third (Light)', medium: 'Middle third (Medium)', dark: 'Upper third (Dark)' },
   }[lang][roast];
-  return `${lang === 'hu' ? method.nameHu : method.nameEn}: ${formatRange(grinder, min, max)}${unit} (${third})`;
+  return `${lang === 'hu' ? method.nameHu : method.nameEn}: ${formatRange(grinder, min, max)}${unit} (${third})${rpm ? `, ${rpm} RPM` : ''}`;
 };
