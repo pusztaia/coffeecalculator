@@ -399,7 +399,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
             {/* Step Guide Card */}
             {currentStep && (
               <div className={`rounded-2xl ${D('bg-zinc-900/60','bg-zinc-100')} border ${D('border-zinc-800','border-zinc-200')} p-4 flex flex-col gap-2`}>
-                <div className="flex items-center justify-between text-xs font-mono">
+                <div className="flex items-center justify-between text-sm font-mono">
                   <span className="text-amber-400 font-semibold uppercase tracking-wider">
                     {t.step} {currentStepIndex + 1} / {steps.length}
                   </span>
@@ -408,16 +408,16 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                   </span>
                 </div>
 
-                <h4 className={`text-base sm:text-lg font-bold ${D('text-zinc-100','text-zinc-900')}`}>
+                <h4 className={`text-xl sm:text-2xl font-bold leading-tight ${D('text-zinc-100','text-zinc-900')}`}>
                   {lang === 'hu' ? currentStep.titleHu : currentStep.titleEn}
                 </h4>
 
-                <p className={`text-xs sm:text-sm ${D('text-zinc-400','text-zinc-600')} leading-relaxed`}>
+                <p className={`text-base sm:text-lg ${D('text-zinc-300','text-zinc-700')} leading-relaxed`}>
                   {lang === 'hu' ? currentStep.descHu : currentStep.descEn}
                 </p>
 
                 {!!currentStep.waterTarget && (
-                  <div className={`mt-1 flex items-center gap-1.5 text-xs font-mono font-medium p-2 rounded-lg ${D('text-blue-400 bg-blue-950/30 border border-blue-900/50', 'text-blue-700 bg-blue-50 border border-blue-200')}`}>
+                  <div className={`mt-1 flex items-center gap-1.5 text-sm sm:text-base font-mono font-medium p-2.5 rounded-lg ${D('text-blue-400 bg-blue-950/30 border border-blue-900/50', 'text-blue-700 bg-blue-50 border border-blue-200')}`}>
                     <span className="flex items-center gap-1.5"><Droplet className="w-3.5 h-3.5" aria-hidden="true" />{t.water}: {currentStep.waterTarget}g {lang === 'hu' ? 'cél' : 'target'}</span>
                   </div>
                 )}
