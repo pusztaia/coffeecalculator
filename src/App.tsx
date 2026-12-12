@@ -11,6 +11,7 @@ import { RoastGrindGuide } from './components/RoastGrindGuide';
 import { BrewTimerModal } from './components/BrewTimerModal';
 import { SettingsModal } from './components/SettingsModal';
 import { BrewerPickerModal } from './components/BrewerPickerModal';
+import { GrinderPickerModal } from './components/GrinderPickerModal';
 import { sounds } from './utils/audio';
 import { Settings, Play, ChevronDown, Volume2, VolumeX, Flame, Sun, Moon, Snowflake } from 'lucide-react';
 
@@ -86,6 +87,7 @@ export default function App() {
   const [timerViewOnly, setTimerViewOnly] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [showBrewerPicker, setShowBrewerPicker] = useState<boolean>(false);
+  const [showGrinderPicker, setShowGrinderPicker] = useState<boolean>(false);
 
   const t = TRANSLATIONS[settings.lang];
 
@@ -223,7 +225,7 @@ export default function App() {
   // Keyboard shortcut listener for desktop users
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (showTimer || showSettings || showBrewerPicker || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (showTimer || showSettings || showBrewerPicker || showGrinderPicker || e.ctrlKey || e.metaKey || e.altKey) return;
 
       if (e.key >= '0' && e.key <= '9') {
         handleDigit(e.key);
@@ -240,7 +242,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [coffeeInput, waterInput, replaceOnType, activeField, ratio, showTimer, showSettings, showBrewerPicker]);
+  }, [coffeeInput, waterInput, replaceOnType, activeField, ratio, showTimer, showSettings, showBrewerPicker, showGrinderPicker]);
 
   const coffeeNum = parseFloat(coffeeInput) || 0;
   const waterNum = parseFloat(waterInput) || 0;
@@ -533,6 +535,7 @@ export default function App() {
           onSelectRoast={setRoastLevel}
           grindSize={currentRecipe.grindSize}
           grinder={getGrinder(settings.grinder)}
+          onOpenGrinderPicker={() => setShowGrinderPicker(true)}
           brewerId={currentRecipe.id === 'aeropress-rapid-cold-brew' ? 'aeropress' : currentBrewer.id}
           themeColor={settings.themeColor}
           darkMode={settings.darkMode}
@@ -591,6 +594,15 @@ export default function App() {
           onUpdateSettings={(newSet) => setSettings((s) => ({ ...s, ...newSet }))}
           onToggleSound={toggleSound}
           onClose={() => setShowSettings(false)}
+        />
+      )}
+
+      {showGrinderPicker && (
+        <GrinderPickerModal
+          currentGrinder={getGrinder(settings.grinder)}
+          onSelect={(id) => setSettings((s) => ({ ...s, grinder: id }))}
+          lang={settings.lang}
+          onClose={() => setShowGrinderPicker(false)}
         />
       )}
 

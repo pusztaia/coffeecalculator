@@ -1,6 +1,6 @@
 # HANDOFF – CoffeeCalculator
 
-Állapot: **v1.0.5**, a `main` a handoff commit, a GitHub Actions workflow sikeres, a változtatások élesben vannak.
+Állapot: **v1.0.6**, a `main` a handoff commit, a GitHub Actions workflow sikeres, a változtatások élesben vannak.
 Élő oldal: <https://pusztaia.github.io/coffeecalculator/> · Repó: `pusztaia/coffeecalculator`
 
 A tulajdonos magyarul ír és magyar válaszokat vár (jelentések is). A kód és a README angol.
@@ -30,6 +30,7 @@ src/App.tsx                    számológép, alkalmazásállapot, beállításo
 src/components/BrewTimerModal  időzítő: fázisonként arányos sáv, lépéskártya, BOOKOO mérleg kijelzés
 src/components/RoastGrindGuide pörkölés, vízhőfok, őrlés, daráló beállítás
 src/components/SettingsModal   nyelv, szín, daráló, egység, hang, téma, About (verzió)
+src/components/GrinderPickerModal  daráló lista, az őrlési kártyán a daráló nevére koppintva nyílik
 src/data/brewers.ts            főzők, receptek, scaleGrams, getTempDisplay
 src/data/grinders.ts           daráló táblák és átváltás (lásd lent)
 src/data/translations.ts       HU/EN szövegek

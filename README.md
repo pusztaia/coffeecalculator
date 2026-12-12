@@ -181,7 +181,7 @@ Below the keypad you find:
   | Dark | 84–88 °C |
 
 - **Grind size** from fine to coarse, as a read-only scale that follows your brewer and roast.
-- **Your grinder.** Choose it in the settings (see [Supported grinders](#supported-grinders)). The card shows the recommended setting for your brewer and roast, a counter you can fine tune with − and +, and a bar showing where you are on the dial. Zero is fully closed. For the Timemore C2 the app also warns you against going below 6 clicks to protect the burrs.
+- **Your grinder.** Tap the grinder name on the card to pick another one, or choose it in the settings (see [Supported grinders](#supported-grinders)). The card shows the recommended setting for your brewer and roast, a counter you can fine tune with − and +, and a bar showing where you are on the dial. Zero is fully closed. For the Timemore C2 the app also warns you against going below 6 clicks to protect the burrs.
 - **Honest Coffee Guide.** A dropdown with the settings of your grinder for all 13 methods: Turkish, espresso, V60, AeroPress, Moka pot, pour over, siphon, filter machine, French press, cupping, cold brew, cold drip and steep-and-release.
 
 <br clear="right">
@@ -263,7 +263,7 @@ After the first visit the app files are cached by a service worker, so it opens 
 Open the gear icon to change:
 
 - **Language:** English or Hungarian.
-- **Grinder:** the grinder the guide shows settings for.
+- **Grinder:** the grinder the guide shows settings for (you can also tap the grinder name in the guide).
 - **Display glow color:** amber, phosphor green or pearl white.
 - **Volume unit:** grams or millilitres.
 - **Haptic and audio feedback:** switch the sounds on or off (the speaker button in the header and in the timer does the same).
@@ -331,7 +331,8 @@ src/
     Keypad.tsx             on-screen keypad
     MokaPotCupSelector.tsx moka cup sizes
     RoastGrindGuide.tsx    roast, temperature, grind and grinder setting guide
-    SettingsModal.tsx      language, theme, units, sound, version
+    SettingsModal.tsx      language, theme, grinder, units, sound, version
+    GrinderPickerModal.tsx grinder list opened from the guide
     BrewerArtwork.tsx      brewer illustrations
   data/
     brewers.ts             brewers, recipes, gram scaling

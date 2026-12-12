@@ -4,7 +4,7 @@ import { TRANSLATIONS } from '../data/translations';
 import { getTempDisplay } from '../data/brewers';
 import { BREW_METHODS, calculateThirds, describeSetting, formatRange, formatSetting, getGrinderSetting } from '../data/grinders';
 import type { Grinder } from '../data/grinders';
-import { Thermometer, Gauge, Disc3, Minus, Plus, AlertTriangle } from 'lucide-react';
+import { Thermometer, Gauge, Disc3, Minus, Plus, AlertTriangle, ChevronDown } from 'lucide-react';
 import { sounds } from '../utils/audio';
 
 interface RoastGrindGuideProps {
@@ -12,6 +12,7 @@ interface RoastGrindGuideProps {
   onSelectRoast: (roast: RoastLevel) => void;
   grindSize: GrindSize;
   grinder: Grinder;
+  onOpenGrinderPicker: () => void;
   brewerId: string;
   themeColor: ThemeColor;
   darkMode: boolean;
@@ -24,6 +25,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   onSelectRoast,
   grindSize,
   grinder,
+  onOpenGrinderPicker,
   brewerId,
   themeColor,
   darkMode,
@@ -184,10 +186,19 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
         {/* 3. Selected grinder: setting and click card */}
         <div className={`p-3 rounded-xl border flex flex-col gap-2 ${subCardBg}`}>
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-500">
-              <Disc3 className="w-4 h-4 animate-[spin_6s_linear_infinite]" />
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playKeyClick();
+                onOpenGrinderPicker();
+              }}
+              aria-label={`${t.grinder}: ${grinder.name}`}
+              className="flex items-center gap-1.5 min-h-11 text-left text-xs font-semibold text-amber-500 cursor-pointer active:scale-95 transition-transform"
+            >
+              <Disc3 className="w-4 h-4 flex-shrink-0 animate-[spin_6s_linear_infinite]" />
               <span>{grinder.name}</span>
-            </div>
+              <ChevronDown className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+            </button>
             <span className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
               {describeSetting(grinder, roastLevel, brewerId, lang)}
             </span>
