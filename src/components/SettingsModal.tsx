@@ -170,6 +170,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
+        <div className="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-900 font-mono text-xs text-zinc-600 dark:text-zinc-400">
+          <span>{t.about}</span>
+          <span className="tabular-nums">CoffeeCalculator · {__APP_VERSION__}</span>
+        </div>
+
         {/* Done Button */}
         <button
           type="button"
