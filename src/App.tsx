@@ -69,10 +69,10 @@ export default function App() {
   const [currentRecipe, setCurrentRecipe] = useState<Recipe>(BREWERS[0].recipes[0]);
 
   // Scale Inputs & State
-  const [ratio, setRatio] = useState<number>(BREWERS[0].defaultRatio);
+  const [ratio, setRatio] = useState<number>(BREWERS[0].recipes[0].defaultRatio);
   const [activeField, setActiveField] = useState<DisplayField>('coffee');
-  const [coffeeInput, setCoffeeInput] = useState<string>('15');
-  const [waterInput, setWaterInput] = useState<string>('225');
+  const [coffeeInput, setCoffeeInput] = useState<string>(String(BREWERS[0].recipes[0].defaultCoffee));
+  const [waterInput, setWaterInput] = useState<string>(String(BREWERS[0].recipes[0].defaultWater));
 
   const [replaceOnType, setReplaceOnType] = useState(true);
 
@@ -365,10 +365,10 @@ export default function App() {
           settings.darkMode ? 'bg-zinc-950/80 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
         }`}>
           {([
-            { brewer: BREWERS[0], label: 'AeroPress', icon: null, ratio: '1:15' },
+            { brewer: BREWERS[0], label: 'AeroPress', icon: null, ratio: `1:${BREWERS[0].recipes[0].defaultRatio}` },
             { brewer: MOKA_BREWER, label: settings.lang === 'hu' ? 'Kotyogós' : 'Moka', icon: Flame, ratio: '1:9.4' },
             { brewer: COLD_BREW_BREWER, label: 'ColdBrew', icon: Snowflake, ratio: '1:10' },
-          ] as const).map(({ brewer, label, icon: Icon, ratio: tabRatio }) => (
+          ]).map(({ brewer, label, icon: Icon, ratio: tabRatio }) => (
             <button
               key={brewer.id}
               type="button"
