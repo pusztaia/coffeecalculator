@@ -153,20 +153,3 @@ export const getGrinderSetting = (grinder: Grinder, roast: RoastLevel, brewerId:
   const [min, max] = grinder.ranges[methodIdForBrewer(brewerId)];
   return calculateThirds(min, max, roast);
 };
-
-export const describeSetting = (
-  grinder: Grinder,
-  roast: RoastLevel,
-  brewerId: string,
-  lang: 'hu' | 'en'
-) => {
-  const method = BREW_METHODS.find((m) => m.id === methodIdForBrewer(brewerId))!;
-  const { min, max } = getGrinderSetting(grinder, roast, brewerId);
-  const unit = unitLabel(grinder, lang, lang === 'hu' ? 'klikk' : 'clicks');
-  const rpm = getRpm(grinder, roast);
-  const third = {
-    hu: { light: 'Alsó harmad (Light)', medium: 'Középső harmad (Medium)', dark: 'Felső harmad (Dark)' },
-    en: { light: 'Lower third (Light)', medium: 'Middle third (Medium)', dark: 'Upper third (Dark)' },
-  }[lang][roast];
-  return `${lang === 'hu' ? method.nameHu : method.nameEn}: ${formatRange(grinder, min, max)}${unit} (${third})${rpm ? `, ${rpm} RPM` : ''}`;
-};

@@ -9,6 +9,7 @@
   --radius-3xl: 2rem;
   --color-zinc-100: #f1f1f7;
   --color-zinc-200: #e3e3ee;
+  --color-zinc-500: #5f5f6c;
   --color-zinc-700: #383849;
   --color-zinc-800: #242432;
   --color-zinc-900: #13131c;
@@ -41,6 +42,12 @@ body {
   color-scheme: dark;
   --color-primary: #f97316;
   --color-accent: #3b82f6;
+}
+
+/* zinc-500 is the muted text colour; dark surfaces need the lighter step */
+.dark,
+.hero {
+  --color-zinc-500: #8b8b96;
 }
 
 .dark body {

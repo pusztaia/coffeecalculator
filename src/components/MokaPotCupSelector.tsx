@@ -2,7 +2,7 @@ import React from 'react';
 import { MOKA_POT_SIZES } from '../data/brewers';
 import type { MokaPotSize, ThemeColor } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
-import { Flame, Droplet, Coffee, Lightbulb } from 'lucide-react';
+import { Flame, Droplet, Coffee } from 'lucide-react';
 
 interface MokaPotCupSelectorProps {
   selectedCups: number;
@@ -38,7 +38,6 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
   const cardBg = darkMode ? 'bg-zinc-950/70 border-zinc-800/80 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900 shadow-sm';
   const inactiveBtn = darkMode ? 'bg-zinc-900/90 text-zinc-400 hover:text-zinc-200 border-zinc-800 hover:border-zinc-700' : 'bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200 hover:border-zinc-300';
   const specsBoxBg = darkMode ? 'bg-zinc-900/60 border-zinc-800/60' : 'bg-zinc-50 border-zinc-200';
-  const tipBoxBg = darkMode ? 'bg-zinc-900/40 border-zinc-800/40 text-zinc-400' : 'bg-amber-50/60 border-amber-200 text-amber-900';
 
   return (
     <div className={`card w-full rounded-3xl border p-3.5 flex flex-col gap-3 transition-colors duration-200 ${cardBg}`}>
@@ -61,12 +60,13 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
               key={size.cups}
               type="button"
               onClick={() => onSelectSize(size)}
-              className={`py-2 rounded-xl text-center font-mono text-xs transition-all active:scale-95 cursor-pointer border ${
+              aria-label={`${size.cups} ${t.cups}`}
+              aria-pressed={isSelected}
+              className={`min-h-11 rounded-xl text-center font-mono text-xs transition-all active:scale-95 cursor-pointer border ${
                 isSelected ? `${getActiveTabClass()} border-transparent` : inactiveBtn
               }`}
             >
               <span className="block text-sm font-bold">{size.cups}</span>
-              <span className="text-[11px] opacity-75">{t.cups}</span>
             </button>
           );
         })}
@@ -82,7 +82,6 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
           <span className={`text-sm font-bold mt-0.5 ${darkMode ? 'text-zinc-200' : 'text-zinc-900'}`}>
             {currentSize.coffeeGrams}g
           </span>
-          <span className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{t.basketCapacity}</span>
         </div>
 
         <div className={`flex flex-col items-center border-x ${darkMode ? 'border-zinc-800/80' : 'border-zinc-200'}`}>
@@ -104,13 +103,7 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
           <span className={`text-sm font-bold mt-0.5 ${darkMode ? 'text-zinc-200' : 'text-zinc-900'}`}>
             ~{currentSize.yieldMl}ml
           </span>
-          <span className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{lang === 'hu' ? 'kész ital' : 'in the cup'}</span>
         </div>
-      </div>
-
-      <div className={`flex items-start gap-1.5 text-[11px] leading-relaxed italic p-2.5 rounded-lg border ${tipBoxBg}`}>
-        <Lightbulb className="w-3.5 h-3.5 text-amber-500 flex-shrink-0 mt-0.5" />
-        <span>{t.tipMoka}</span>
       </div>
     </div>
   );

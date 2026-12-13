@@ -1,6 +1,6 @@
 # HANDOFF – CoffeeCalculator
 
-Állapot: **v1.0.8** (DF64V2 daráló hozzáadva), a legutóbbi ellenőrzéskor a GitHub Actions workflow sikeres volt, élesben van.
+Állapot: **v1.0.9** (UI-átnézés 12 pontja javítva), a legutóbbi ellenőrzéskor a GitHub Actions workflow sikeres volt, élesben van.
 Élő oldal: <https://pusztaia.github.io/coffeecalculator/> · Repó: `pusztaia/coffeecalculator`
 
 A tulajdonos magyarul ír és magyar válaszokat vár (jelentések is). A kód és a README angol.
@@ -20,7 +20,7 @@ A tulajdonos magyarul ír és magyar válaszokat vár (jelentések is). A kód �
 |---|---|
 | `npm run dev` | Vite dev szerver (5173) |
 | `npm run build` | `tsc -b` + Vite build |
-| `npm test` | `scaleGrams`, `scale` (BOOKOO csomag) és `grinders` tesztek, Node 22.18+ |
+| `npm test` | `scaleGrams`, `scale` (BOOKOO csomag), `grinders` és `timerState` tesztek, Node 22.18+ |
 | `npm run lint` | oxlint (4 régi figyelmeztetés van: `Date.now` x2, set-state-in-effect, exhaustive-deps) |
 
 ## Felépítés

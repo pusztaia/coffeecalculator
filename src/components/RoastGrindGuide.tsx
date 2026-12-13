@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { RoastLevel, GrindSize, ThemeColor } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
 import { getTempDisplay } from '../data/brewers';
-import { BREW_METHODS, calculateThirds, describeSetting, formatRange, formatSetting, getGrinderSetting, getRpm, unitLabel } from '../data/grinders';
+import { BREW_METHODS, calculateThirds, formatRange, formatSetting, getGrinderSetting, getRpm, unitLabel } from '../data/grinders';
 import type { Grinder } from '../data/grinders';
 import { Thermometer, Gauge, Disc3, Minus, Plus, AlertTriangle, ChevronDown } from 'lucide-react';
 import { sounds } from '../utils/audio';
@@ -109,7 +109,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                   sounds.playKeyClick();
                   onSelectRoast(level);
                 }}
-                className={`py-1.5 px-2 rounded-xl text-center transition-all cursor-pointer border ${
+                className={`min-h-11 py-1.5 px-2 rounded-xl text-center transition-all cursor-pointer border ${
                   isSelected ? getAccentClass() : inactiveBtn
                 }`}
               >
@@ -131,7 +131,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                       : t.darkRoast}
                   </span>
                 </div>
-                <div className="text-[10px] opacity-75 font-mono mt-0.5">
+                <div className="text-[10px] font-mono mt-0.5">
                   {formatSetting(grinder, getGrinderSetting(grinder, level, brewerId).recommended)}{unit}{getRpm(grinder, level) ? ` · ${getRpm(grinder, level)} RPM` : ''}
                 </div>
               </button>
@@ -153,14 +153,14 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
         </div>
 
         {/* Visual particle size indicator */}
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-5 gap-1 min-[360px]:gap-1.5">
           {grindSizes.map((item) => {
             const isSelected = grindSize === item.id;
             return (
               <div
                 key={item.id}
                 aria-current={isSelected}
-                className={`py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1.5 border ${
+                className={`py-2 px-0.5 rounded-xl flex flex-col items-center justify-start gap-1.5 border ${
                   isSelected ? getAccentClass() : inactiveBtn
                 }`}
                 title={item.label}
@@ -175,8 +175,8 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                     }}
                   />
                 </div>
-                <span className="text-[11px] font-mono leading-none truncate max-w-full text-center">
-                  {item.label}
+                <span className="sr-only min-[360px]:not-sr-only text-[10px] leading-tight text-center">
+                  {item.label.split(' (')[0]}
                 </span>
               </div>
             );
@@ -194,24 +194,21 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                 onOpenGrinderPicker();
               }}
               aria-label={`${t.grinder}: ${grinder.name}`}
-              className="flex items-center gap-1.5 min-h-11 text-left text-xs font-semibold text-amber-500 cursor-pointer active:scale-95 transition-transform"
+              className="flex items-center gap-1.5 min-h-11 text-left text-xs font-semibold text-amber-700 dark:text-amber-400 cursor-pointer active:scale-95 transition-transform"
             >
               <Disc3 className="w-4 h-4 flex-shrink-0 animate-[spin_6s_linear_infinite]" />
               <span>{grinder.name}</span>
               <ChevronDown className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
             </button>
-            <span className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              {describeSetting(grinder, roastLevel, brewerId, lang)}
-            </span>
           </div>
 
-        <div className="flex items-center justify-between bg-zinc-950/20 p-2.5 rounded-lg border border-zinc-800/40">
+        <div className={`flex items-center justify-between gap-2 p-2.5 rounded-lg border ${darkMode ? 'bg-zinc-950/20 border-zinc-800/40' : 'bg-white border-zinc-200'}`}>
           <div>
             <span className={`text-[11px] block font-medium ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
               {grinder.dial ? t.grinderDial : grinder.unit ? t.grinderSteps : t.grinderClicks}:
             </span>
             <div className="flex items-baseline gap-1.5 mt-0.5">
-              <span className="text-2xl font-bold font-mono text-amber-500">
+              <span className="text-2xl font-bold font-mono text-amber-700 dark:text-amber-400">
                 {formatSetting(grinder, customClicks)}
               </span>
               <span className={`text-xs ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
@@ -224,22 +221,22 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
             <button
               type="button"
               onClick={() => handleAdjustClick(-1)}
-              aria-label={lang === 'hu' ? 'Finomabb (-1 klikk)' : 'Finer (-1 click)'}
-              className={`p-2 rounded-lg border transition-all active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 ${
+              aria-label={lang === 'hu' ? 'Finomabb (-1)' : 'Finer (-1)'}
+              className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg border transition-all active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 ${
                 darkMode ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700' : 'bg-white hover:bg-zinc-100 text-zinc-800 border-zinc-300 shadow-sm'
               }`}
-              title={lang === 'hu' ? '1 klikkel finomabb (-1)' : '1 click finer (-1)'}
+              title={lang === 'hu' ? 'Finomabb (-1)' : 'Finer (-1)'}
             >
               <Minus className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => handleAdjustClick(1)}
-              aria-label={lang === 'hu' ? 'Durvább (+1 klikk)' : 'Coarser (+1 click)'}
-              className={`p-2 rounded-lg border transition-all active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 ${
+              aria-label={lang === 'hu' ? 'Durvább (+1)' : 'Coarser (+1)'}
+              className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg border transition-all active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 ${
                 darkMode ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700' : 'bg-white hover:bg-zinc-100 text-zinc-800 border-zinc-300 shadow-sm'
               }`}
-              title={lang === 'hu' ? '1 klikkel durvább (+1)' : '1 click coarser (+1)'}
+              title={lang === 'hu' ? 'Durvább (+1)' : 'Coarser (+1)'}
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -247,78 +244,40 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
         </div>
 
         {grinder.rpm && rpmNow && (
-          <div className={`flex flex-col gap-1 text-[11px] p-2 rounded-lg border ${darkMode ? 'bg-zinc-900/80 border-zinc-800 text-zinc-300' : 'bg-zinc-100 border-zinc-200 text-zinc-700'}`}>
-            <span className="font-semibold text-amber-500">
+          <details className={`text-[11px] px-2 rounded-lg border ${darkMode ? 'bg-zinc-900/80 border-zinc-800 text-zinc-300' : 'bg-zinc-100 border-zinc-200 text-zinc-700'}`}>
+            <summary className="min-h-11 content-center cursor-pointer font-semibold text-amber-800 dark:text-amber-400">
               {lang === 'hu'
                 ? `Az ajánlás ${rpmNow} RPM-et feltételez (állítható: ${grinder.rpm.min}–${grinder.rpm.max})`
                 : `Settings assume ${rpmNow} RPM (adjustable ${grinder.rpm.min}–${grinder.rpm.max})`}
-            </span>
+            </summary>
+            <div className="flex flex-col gap-1 pb-2">
             <span>{grinder.rpm.low[lang]}</span>
             <span>{grinder.rpm.high[lang]}</span>
-            <span className="opacity-75">
+            <span>
               {lang === 'hu' ? 'Világos' : 'Light'} {grinder.rpm.byRoast.light} · {lang === 'hu' ? 'Közepes' : 'Medium'} {grinder.rpm.byRoast.medium} · {lang === 'hu' ? 'Sötét' : 'Dark'} {grinder.rpm.byRoast.dark} RPM
             </span>
-          </div>
+            </div>
+          </details>
         )}
 
-        {/* Quick Roast & Clicks Reference Guide for Current Grind Size / Brewer */}
-        {(() => {
-          const lightLabel = rangeLabel('light');
-          const mediumLabel = rangeLabel('medium');
-          const darkLabel = rangeLabel('dark');
-
-          return (
-            <div className={`flex flex-wrap items-center gap-1.5 text-[10px] p-2 rounded-lg border ${
-              darkMode ? 'bg-zinc-900/80 border-zinc-800 text-zinc-300' : 'bg-zinc-100 border-zinc-200 text-zinc-700'
-            }`}>
-              <span className="font-semibold text-amber-500">{grinder.short}:</span>
-              <button
-                type="button"
-                onClick={() => {
-                  sounds.playKeyClick();
-                  onSelectRoast('light');
-                }}
-                className={`px-1.5 py-0.5 rounded transition-all cursor-pointer ${
-                  roastLevel === 'light'
-                    ? 'bg-amber-500/20 text-amber-500 dark:text-amber-400 font-bold border border-amber-500/40'
-                    : 'opacity-70 hover:opacity-100'
-                }`}
-              >
-                {lightLabel}{unit} ({t.lightRoast})
-              </button>
-              <span>•</span>
-              <button
-                type="button"
-                onClick={() => {
-                  sounds.playKeyClick();
-                  onSelectRoast('medium');
-                }}
-                className={`px-1.5 py-0.5 rounded transition-all cursor-pointer ${
-                  roastLevel === 'medium'
-                    ? 'bg-amber-500/20 text-amber-500 dark:text-amber-400 font-bold border border-amber-500/40'
-                    : 'opacity-70 hover:opacity-100'
-                }`}
-              >
-                {mediumLabel}{unit} ({t.mediumRoast})
-              </button>
-              <span>•</span>
-              <button
-                type="button"
-                onClick={() => {
-                  sounds.playKeyClick();
-                  onSelectRoast('dark');
-                }}
-                className={`px-1.5 py-0.5 rounded transition-all cursor-pointer ${
-                  roastLevel === 'dark'
-                    ? 'bg-amber-500/20 text-amber-500 dark:text-amber-400 font-bold border border-amber-500/40'
-                    : 'opacity-70 hover:opacity-100'
-                }`}
-              >
-                {darkLabel}{unit} ({t.darkRoast})
-              </button>
-            </div>
-          );
-        })()}
+        {/* Quick ranges per roast */}
+        <div className="grid grid-cols-3 gap-1.5 text-[10px]">
+          {(['light', 'medium', 'dark'] as RoastLevel[]).map((level) => (
+            <button
+              key={level}
+              type="button"
+              aria-pressed={roastLevel === level}
+              onClick={() => {
+                sounds.playKeyClick();
+                onSelectRoast(level);
+              }}
+              className={`min-h-11 px-1 py-1 rounded-lg border cursor-pointer ${roastLevel === level ? `${getAccentClass()} font-bold` : inactiveBtn}`}
+            >
+              <span className="block">{rangeLabel(level)}{unit}</span>
+              <span className="block">{level === 'light' ? t.lightRoast : level === 'medium' ? t.mediumRoast : t.darkRoast}</span>
+            </button>
+          ))}
+        </div>
 
         {/* Visual setting position slider track */}
         {(() => {
@@ -326,11 +285,9 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
           const range = data.max - data.min;
           return (
             <div className="px-1 pt-1">
-              <div className="flex items-center justify-between text-[9px] font-mono opacity-60 mb-1">
-                <span>{formatSetting(grinder, data.min)} (Min)</span>
-                <span>{formatSetting(grinder, Math.floor(data.min + range / 3))} (Light)</span>
-                <span>{formatSetting(grinder, Math.floor(data.min + (2 * range) / 3))} (Medium)</span>
-                <span>{formatSetting(grinder, data.max)} (Max)</span>
+              <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500 mb-1">
+                <span>{formatSetting(grinder, data.min)}</span>
+                <span>{formatSetting(grinder, data.max)}</span>
               </div>
               <div className="w-full bg-zinc-700/30 rounded-full h-1.5 relative overflow-hidden">
                 <div
@@ -357,11 +314,11 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
               sounds.playKeyClick();
               setShowAllMethods(!showAllMethods);
             }}
-            className={`w-full py-1.5 px-2.5 rounded-lg border text-[11px] font-sans flex items-center justify-between transition-all cursor-pointer ${
+            className={`w-full min-h-11 px-2.5 rounded-lg border text-[11px] font-sans flex items-center justify-between transition-all cursor-pointer ${
               darkMode ? 'bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border-zinc-700/60' : 'bg-white hover:bg-zinc-100 text-zinc-700 border-zinc-300 shadow-sm'
             }`}
           >
-            <span className="font-semibold text-amber-500">
+            <span className="font-semibold text-amber-700 dark:text-amber-400">
               {lang === 'hu' ? 'Honest Coffee Guide (Mind a 13 módszer)' : 'Honest Coffee Guide (All 13 Methods)'}
             </span>
             <span className="text-[10px] opacity-75">{showAllMethods ? '▲' : '▼'}</span>
@@ -375,9 +332,9 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                 darkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-300' : 'bg-zinc-100 border-zinc-200 text-zinc-700'
               }`}>
                 <span className="col-span-2">{lang === 'hu' ? 'Módszer' : 'Brew Method'}</span>
-                <span className="text-center text-amber-500">{lang === 'hu' ? 'Világos (1/3)' : 'Light (1/3)'}</span>
-                <span className="text-center text-amber-600">{lang === 'hu' ? 'Közepes (2/3)' : 'Med (2/3)'}</span>
-                <span className="text-center text-amber-700">{lang === 'hu' ? 'Sötét (3/3)' : 'Dark (3/3)'}</span>
+                <span className="text-center text-amber-700 dark:text-amber-400">{lang === 'hu' ? 'Világos (1/3)' : 'Light (1/3)'}</span>
+                <span className="text-center text-amber-800 dark:text-amber-500">{lang === 'hu' ? 'Közepes (2/3)' : 'Med (2/3)'}</span>
+                <span className="text-center text-amber-900 dark:text-amber-600">{lang === 'hu' ? 'Sötét (3/3)' : 'Dark (3/3)'}</span>
               </div>
               <div className="divide-y divide-zinc-800/40 max-h-56 overflow-y-auto">
                 {BREW_METHODS.map((m) => {
@@ -395,15 +352,15 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                     >
                       <div className="col-span-2">
                         <span className="font-semibold block">{lang === 'hu' ? m.nameHu : m.nameEn}</span>
-                        <span className="text-[9px] opacity-60">({formatRange(grinder, lo, hi)})</span>
+                        <span className="text-[10px] text-zinc-500">({formatRange(grinder, lo, hi)})</span>
                       </div>
-                      <span className="text-center font-bold text-amber-500">
+                      <span className="text-center font-bold text-amber-700 dark:text-amber-400">
                         {formatRange(grinder, l.min, l.max)}
                       </span>
-                      <span className="text-center font-bold text-amber-600">
+                      <span className="text-center font-bold text-amber-800 dark:text-amber-500">
                         {formatRange(grinder, med.min, med.max)}
                       </span>
-                      <span className="text-center font-bold text-amber-700">
+                      <span className="text-center font-bold text-amber-900 dark:text-amber-600">
                         {formatRange(grinder, d.min, d.max)}
                       </span>
                     </div>

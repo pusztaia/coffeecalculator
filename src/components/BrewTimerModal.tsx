@@ -4,6 +4,7 @@ import { TRANSLATIONS } from '../data/translations';
 import { getTempDisplay, scaleGrams } from '../data/brewers';
 import { sounds } from '../utils/audio';
 import { useModal } from '../utils/useModal';
+import { restoreTimer } from '../utils/timerState';
 import { connectScale, getScaleWeight, scaleSupported, subscribeScale, tareScale } from '../utils/scale';
 import confetti from 'canvas-confetti';
 import { Play, Pause, RotateCcw, SkipForward, SkipBack, X, CheckCircle2, Clock, Droplet, Volume2, VolumeX, Bluetooth } from 'lucide-react';
@@ -38,12 +39,10 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   const t = TRANSLATIONS[lang];
   const dialogRef = useModal(onClose);
   const totalBrewSec = recipe.brewTimeSec || 180;
-  const keepsRunning = totalBrewSec >= 3600;
   const storeKey = `coffeecalc-timer-${recipe.id}`;
   const [saved] = useState(() => {
     try {
-      const start = keepsRunning ? Number(localStorage.getItem(storeKey)) || 0 : 0;
-      return { start, elapsed: start ? Math.min(totalBrewSec, Math.floor((Date.now() - start) / 1000)) : 0 };
+      return restoreTimer(localStorage.getItem(storeKey), totalBrewSec, Date.now());
     } catch {
       return { start: 0, elapsed: 0 };
     }
@@ -52,7 +51,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   const [isRunning, setIsRunning] = useState(saved.start > 0);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [isActiveTimer, setIsActiveTimer] = useState(!viewOnly || saved.start > 0);
+  const [isActiveTimer, setIsActiveTimer] = useState(!viewOnly || saved.elapsed > 0 || saved.start > 0);
 
   const startRef = useRef(saved.start); // wall-clock start, so the timer stays right when the tab is throttled
   const D = (dark: string, light: string) => (darkMode ? dark : light);
@@ -136,14 +135,37 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   }, [isRunning]);
 
   useEffect(() => {
-    if (!keepsRunning) return;
     try {
       if (isRunning) localStorage.setItem(storeKey, String(startRef.current));
+      else if (elapsedSec > 0 && elapsedSec < totalBrewSec) localStorage.setItem(storeKey, String(-elapsedSec));
       else localStorage.removeItem(storeKey);
     } catch {
       return;
     }
-  }, [isRunning, elapsedSec, keepsRunning, storeKey]);
+  }, [isRunning, elapsedSec, totalBrewSec, storeKey]);
+
+  useEffect(() => {
+    if (!isRunning || !('wakeLock' in navigator)) return;
+    let lock: WakeLockSentinel | undefined;
+    let done = false;
+    const acquire = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const next = await navigator.wakeLock.request('screen');
+        if (done) await next.release();
+        else lock = next;
+      } catch {
+        // low battery or blocked: the timer still runs
+      }
+    };
+    void acquire();
+    document.addEventListener('visibilitychange', acquire);
+    return () => {
+      done = true;
+      document.removeEventListener('visibilitychange', acquire);
+      void lock?.release();
+    };
+  }, [isRunning]);
 
   const seek = (sec: number) => {
     startRef.current = Date.now() - sec * 1000;
@@ -209,8 +231,8 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
 
   const getThemeText = () => {
     switch (themeColor) {
-      case 'amber': return 'text-amber-400 [text-shadow:0_0_15px_rgba(245,158,11,0.6)]';
-      case 'emerald': return 'text-emerald-400 [text-shadow:0_0_15px_rgba(16,185,129,0.6)]';
+      case 'amber': return D('text-amber-400 [text-shadow:0_0_15px_rgba(245,158,11,0.6)]', 'text-amber-700');
+      case 'emerald': return D('text-emerald-400 [text-shadow:0_0_15px_rgba(16,185,129,0.6)]', 'text-emerald-700');
       case 'white': default: return D('text-zinc-100 [text-shadow:0_0_15px_rgba(255,255,255,0.4)]', 'text-zinc-900');
     }
   };
@@ -242,7 +264,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
               onClick={onToggleSound}
               aria-label={soundEnabled ? t.soundOn : t.soundOff}
               title={soundEnabled ? t.soundOn : t.soundOff}
-              className={`p-2 rounded-full ${D('bg-zinc-900','bg-zinc-100')} ${D('text-zinc-400','text-zinc-600')} ${D('hover:text-white','hover:text-zinc-900')} ${D('hover:bg-zinc-800','hover:bg-zinc-200')} transition-colors`}
+              className={`min-h-11 min-w-11 flex items-center justify-center rounded-full ${D('bg-zinc-900','bg-zinc-100')} ${D('text-zinc-400','text-zinc-600')} ${D('hover:text-white','hover:text-zinc-900')} ${D('hover:bg-zinc-800','hover:bg-zinc-200')} transition-colors`}
             >
               {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-500" /> : <VolumeX className="w-4 h-4 text-zinc-400" />}
             </button>
@@ -250,7 +272,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label={t.close}
-              className={`p-2 rounded-full ${D('bg-zinc-900','bg-zinc-100')} ${D('text-zinc-400','text-zinc-600')} ${D('hover:text-white','hover:text-zinc-900')} ${D('hover:bg-zinc-800','hover:bg-zinc-200')} transition-colors`}
+              className={`min-h-11 min-w-11 flex items-center justify-center rounded-full ${D('bg-zinc-900','bg-zinc-100')} ${D('text-zinc-400','text-zinc-600')} ${D('hover:text-white','hover:text-zinc-900')} ${D('hover:bg-zinc-800','hover:bg-zinc-200')} transition-colors`}
             >
               <X className="w-5 h-5" />
             </button>
@@ -302,7 +324,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
         {!isActiveTimer ? (
           <div className="flex flex-col gap-3">
             <div className={`flex items-center justify-between text-xs font-mono pb-1 border-b ${D('border-zinc-800/40 text-zinc-400','border-zinc-200 text-zinc-600')}`}>
-              <span className="font-semibold uppercase tracking-wider text-amber-500">
+              <span className="font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                 {lang === 'hu' ? 'Elkészítés Lépései' : 'Brewing Steps'} ({steps.length})
               </span>
               <span>{!recipe.ownWaterTemp && (lang === 'hu' ? `Vízhőfok: ${tempDisplay}${tempHint}` : `Water: ${tempDisplay}${tempHint}`)}</span>
@@ -315,7 +337,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                   className={`rounded-2xl ${D('bg-zinc-900/60','bg-zinc-100')} border ${D('border-zinc-800','border-zinc-200')} p-3.5 flex flex-col gap-1.5`}
                 >
                   <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-amber-500 font-bold uppercase tracking-wider">
+                    <span className="text-amber-800 dark:text-amber-400 font-bold uppercase tracking-wider">
                       {t.step} {idx + 1}
                     </span>
                     <span className="text-zinc-500">
@@ -345,6 +367,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
             {/* Big Start button inside view-only modal */}
             <button
               type="button"
+              disabled={coffeeGrams <= 0}
               onClick={() => {
                 sounds.playKeyClick();
                 setIsActiveTimer(true);
@@ -352,7 +375,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                 seek(0);
                 setIsRunning(true);
               }}
-              className="cta w-full mt-1 min-h-14 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all"
+              className="cta disabled:opacity-40 w-full mt-1 min-h-14 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>{t.startTimer}</span>
@@ -400,7 +423,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
             {currentStep && (
               <div className={`rounded-2xl ${D('bg-zinc-900/60','bg-zinc-100')} border ${D('border-zinc-800','border-zinc-200')} p-4 flex flex-col gap-2`}>
                 <div className="flex items-center justify-between text-sm font-mono">
-                  <span className="text-amber-400 font-semibold uppercase tracking-wider">
+                  <span className="text-amber-800 dark:text-amber-400 font-semibold uppercase tracking-wider">
                     {t.step} {currentStepIndex + 1} / {steps.length}
                   </span>
                   <span className="text-zinc-500">
@@ -484,7 +507,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className={`flex items-center gap-1.5 ${D('hover:text-zinc-300','hover:text-zinc-700')} py-1 transition-colors`}
+            className={`flex items-center gap-1.5 ${D('hover:text-zinc-300','hover:text-zinc-700')} min-h-11 px-2 transition-colors`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{t.reset}</span>
@@ -492,7 +515,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className={`${D('hover:text-zinc-300','hover:text-zinc-700')} py-1 transition-colors`}
+            className={`${D('hover:text-zinc-300','hover:text-zinc-700')} min-h-11 px-2 transition-colors`}
           >
             {t.close}
           </button>

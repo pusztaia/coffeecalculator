@@ -40,7 +40,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="p-2 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
+            className="min-h-11 min-w-11 flex items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -56,7 +56,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               type="button"
               onClick={() => onUpdateSettings({ lang: 'hu' })}
-              className={`py-2 px-3 rounded-xl font-mono text-xs font-semibold border transition-all cursor-pointer ${
+              className={`min-h-11 px-3 rounded-xl font-mono text-xs font-semibold border transition-all cursor-pointer ${
                 settings.lang === 'hu'
                   ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-white'
                   : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -67,7 +67,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               type="button"
               onClick={() => onUpdateSettings({ lang: 'en' })}
-              className={`py-2 px-3 rounded-xl font-mono text-xs font-semibold border transition-all cursor-pointer ${
+              className={`min-h-11 px-3 rounded-xl font-mono text-xs font-semibold border transition-all cursor-pointer ${
                 settings.lang === 'en'
                   ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-white'
                   : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -91,7 +91,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   key={c.id}
                   type="button"
                   onClick={() => onUpdateSettings({ themeColor: c.id })}
-                  className={`py-2.5 px-3 rounded-xl font-mono text-xs flex items-center gap-2 border transition-all cursor-pointer ${
+                  className={`py-2 px-1 rounded-xl font-mono text-xs flex flex-col items-center gap-1.5 text-center leading-tight border transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-zinc-100 dark:bg-zinc-900 border-zinc-400 text-zinc-900 dark:text-zinc-100'
                       : 'bg-zinc-100 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -101,7 +101,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     className="w-3.5 h-3.5 rounded-full flex-shrink-0"
                     style={{ backgroundColor: c.colorHex, boxShadow: `0 0 8px ${c.colorHex}` }}
                   />
-                  <span className="truncate">
+                  <span>
                     {settings.lang === 'hu' ? c.labelHu : c.labelEn}
                   </span>
                 </button>
@@ -132,7 +132,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => onUpdateSettings({ volumeUnit: 'g' })}
-                className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all ${
+                className={`min-h-11 min-w-11 rounded-md text-xs font-bold transition-all ${
                   settings.volumeUnit === 'g' ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-white' : 'text-zinc-500'
                 }`}
               >
@@ -141,7 +141,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => onUpdateSettings({ volumeUnit: 'ml' })}
-                className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all ${
+                className={`min-h-11 min-w-11 rounded-md text-xs font-bold transition-all ${
                   settings.volumeUnit === 'ml' ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-white' : 'text-zinc-500'
                 }`}
               >
@@ -160,7 +160,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             type="button"
             onClick={onToggleSound}
-            className={`px-3 py-1 rounded-lg border font-bold transition-all ${
+            className={`min-h-11 px-3 rounded-lg border font-bold transition-all ${
               settings.soundEnabled
                 ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700/60 text-emerald-700 dark:text-emerald-300'
                 : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
@@ -174,14 +174,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-900 font-mono text-xs">
           <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
             {settings.darkMode ? <Moon className="w-4 h-4 text-purple-600 dark:text-purple-400" /> : <Sun className="w-4 h-4 text-amber-600" />}
-            <span>Scale Finish</span>
+            <span>{t.appearance}</span>
           </div>
           <button
             type="button"
             onClick={() => onUpdateSettings({ darkMode: !settings.darkMode })}
-            className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold transition-all"
+            className="min-h-11 px-3 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold transition-all"
           >
-            {settings.darkMode ? 'Matte Obsidian' : 'Brushed Silver'}
+            {settings.darkMode ? t.themeDarkName : t.themeLightName}
           </button>
         </div>
 

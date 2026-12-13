@@ -2,6 +2,7 @@ import React from 'react';
 import { Delete, RotateCcw, ArrowLeftRight, Plus, Minus } from 'lucide-react';
 import type { ThemeColor } from '../types/coffee';
 import { sounds } from '../utils/audio';
+import { TRANSLATIONS } from '../data/translations';
 
 interface KeypadProps {
   onDigit: (digit: string) => void;
@@ -74,17 +75,17 @@ export const Keypad: React.FC<KeypadProps> = ({
     : 'bg-zinc-100 hover:bg-zinc-200 border-zinc-200 text-zinc-800';
 
   return (
-    <div className="w-full max-w-md mx-auto flex flex-col gap-2.5">
+    <div className="w-full max-w-md lg:max-w-none mx-auto flex flex-col gap-2.5">
       {/* Ratio quick-nudge bar right above keypad */}
-      <div className={`card flex items-center justify-between px-1.5 py-1.5 rounded-2xl border text-xs font-mono ${nudgeBarClass}`}>
+      <div className={`card flex items-center justify-between px-1.5 py-1 rounded-2xl border text-xs font-mono ${nudgeBarClass}`}>
         <span className="pl-2 text-xs">
-          RATIO 1:<span className={`font-bold ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>{ratio.toFixed(1)}</span>
+          <span className="uppercase">{TRANSLATIONS[lang].ratio}</span> 1:<span className={`font-bold ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>{ratio.toFixed(1)}</span>
         </span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => handleKey(() => onNudgeRatio(-0.5))}
-            className={`flex items-center gap-0.5 px-2.5 py-1 rounded-lg border active:scale-95 transition-all ${nudgeBtnClass}`}
+            className={`flex items-center justify-center gap-0.5 min-h-11 min-w-16 rounded-lg border active:scale-95 transition-all ${nudgeBtnClass}`}
             title={tr('Arány csökkentése (erősebb)', 'Nudge ratio down (stronger)')}
             aria-label={tr('Arány csökkentése (erősebb)', 'Nudge ratio down (stronger)')}
           >
@@ -94,7 +95,7 @@ export const Keypad: React.FC<KeypadProps> = ({
           <button
             type="button"
             onClick={() => handleKey(() => onNudgeRatio(0.5))}
-            className={`flex items-center gap-0.5 px-2.5 py-1 rounded-lg border active:scale-95 transition-all ${nudgeBtnClass}`}
+            className={`flex items-center justify-center gap-0.5 min-h-11 min-w-16 rounded-lg border active:scale-95 transition-all ${nudgeBtnClass}`}
             title={tr('Arány növelése (lágyabb)', 'Nudge ratio up (milder)')}
             aria-label={tr('Arány növelése (lágyabb)', 'Nudge ratio up (milder)')}
           >
@@ -220,7 +221,7 @@ export const Keypad: React.FC<KeypadProps> = ({
         <button
           type="button"
           onClick={() => handleKey(() => onDigit('00'))}
-          className={`${numKeyClass} text-xl ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}
+          className={`${numKeyClass} text-xl ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}
         >
           00
         </button>

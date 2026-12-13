@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, Play } from 'lucide-react';
 import type { DisplayField, ThemeColor, VolumeUnit } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
 
@@ -10,6 +10,7 @@ interface DigitalDisplayProps {
   activeField: DisplayField;
   onSelectField: (field: DisplayField) => void;
   onSwap: () => void;
+  onStart: () => void;
   themeColor: ThemeColor;
   volumeUnit: VolumeUnit;
   lang: 'hu' | 'en';
@@ -22,6 +23,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
   activeField,
   onSelectField,
   onSwap,
+  onStart,
   themeColor,
   volumeUnit,
   lang,
@@ -83,10 +85,20 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
             onClick={onSwap}
             title={t.swap}
             aria-label={t.swap}
-            className="flex items-center gap-1 px-2.5 py-1 min-h-[32px] rounded-full bg-white/10 border border-white/10 text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors active:scale-95 text-xs focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
+            className="flex items-center gap-1 px-3 min-h-11 rounded-full bg-white/10 border border-white/10 text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors active:scale-95 text-xs focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
           >
             <ArrowLeftRight className="w-3.5 h-3.5" />
             <span className="font-medium">{t.swap}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onStart}
+            disabled={!(parseFloat(coffeeValue) > 0)}
+            aria-label={t.startTimer}
+            className="cta flex items-center gap-1 px-3 min-h-11 rounded-full font-bold active:scale-95 disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
+          >
+            <Play className="w-3.5 h-3.5 fill-current" />
+            <span>{lang === 'hu' ? 'Indítás' : 'Start'}</span>
           </button>
         </div>
       </div>
@@ -107,7 +119,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
           {activeField === 'coffee' && (
             <div className="absolute top-2 right-2 flex items-center gap-1">
               <span className={`text-xs font-mono uppercase px-1.5 py-0.5 rounded font-semibold tracking-wider ${styles.badge}`}>
-                INPUT
+                {lang === 'hu' ? 'Bevitel' : 'Input'}
               </span>
             </div>
           )}
@@ -144,7 +156,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
           {activeField === 'water' && (
             <div className="absolute top-2 right-2 flex items-center gap-1">
               <span className={`text-xs font-mono uppercase px-1.5 py-0.5 rounded font-semibold tracking-wider ${styles.badge}`}>
-                INPUT
+                {lang === 'hu' ? 'Bevitel' : 'Input'}
               </span>
             </div>
           )}

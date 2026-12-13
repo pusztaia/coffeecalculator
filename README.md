@@ -151,6 +151,8 @@ The 18 hour concentrate and the Toddy recipes are timed in hours. The timer reme
 
 <img src="docs/screenshots/timer-ready.jpg" alt="Brew timer" width="260" align="right">
 
+Closing the timer keeps its position, running or paused, and the screen stays awake while it runs (where the browser supports wake lock).
+
 Press **Start brew timer** to open the timer.
 
 - **Step clock.** The big number counts the time inside the current step. The line above it shows the step length and the total time.
@@ -270,7 +272,7 @@ Open the gear icon to change:
 - **Display glow color:** amber, phosphor green or pearl white.
 - **Volume unit:** grams or millilitres.
 - **Haptic and audio feedback:** switch the sounds on or off (the speaker button in the header and in the timer does the same).
-- **Scale finish:** light (*Brushed Silver*) or dark (*Matte Obsidian*) theme, also reachable with the sun and moon button.
+- **Appearance:** light or dark theme, also reachable with the sun and moon button.
 - **About:** the app version, for example `v1.0.2`.
 
 All settings are stored in your browser (`localStorage`) and restored on the next visit.
@@ -298,7 +300,7 @@ Open <http://localhost:5173>.
 | `npm run build` | Type check (`tsc -b`) and build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run oxlint |
-| `npm test` | Run the unit tests (gram scaling, the scale packet parser and the grinder tables) |
+| `npm test` | Run the unit tests (gram scaling, the scale packet parser, the grinder tables and timer restore) |
 
 The `dist/` folder can be served by any static host (GitHub Pages, Netlify, Vercel).
 
@@ -353,6 +355,7 @@ scripts/
   scaleGrams.test.ts       tests for gram scaling
   scale.test.ts            tests for the scale packet parser
   grinders.test.ts         tests for the grinder tables
+  timerState.test.ts       tests for restoring a closed timer
 docs/screenshots/          images used in this README
 ```
 

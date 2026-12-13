@@ -258,9 +258,9 @@ export default function App() {
         }`}
       />
 
-      <div className="w-full max-w-lg z-10 flex flex-col gap-3.5">
+      <div className="w-full max-w-lg lg:max-w-5xl z-10 flex flex-col gap-3.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-5">
         {/* Top App Header / Scale Brand */}
-        <header className="flex items-center justify-between gap-2 px-2 pt-1">
+        <header className="lg:col-span-2 flex items-center justify-between gap-2 px-1 min-[360px]:px-2 pt-1">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -277,9 +277,9 @@ export default function App() {
                 height={32}
               />
             </button>
-            <h1 className="min-w-0 text-[15px] font-bold tracking-tight leading-[1.05]">
+            <h1 className="sr-only min-[360px]:not-sr-only min-w-0 text-[15px] font-bold tracking-tight leading-[1.05]">
               Coffee<br />
-              <span className="text-amber-500">Calculator</span>
+              <span className="text-amber-800 dark:text-amber-400">Calculator</span>
             </h1>
           </div>
 
@@ -359,6 +359,7 @@ export default function App() {
           </div>
         </header>
 
+        <div className="flex flex-col gap-3.5 min-w-0">
         {/* Primary Brewer Switcher Tabs: Focused on AeroPress, Moka Pot & Cold Brew */}
         <div className={`card grid grid-cols-4 gap-1 p-1.5 rounded-3xl border ${
           settings.darkMode ? 'bg-zinc-950/80 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
@@ -372,7 +373,7 @@ export default function App() {
               key={brewer.id}
               type="button"
               onClick={() => handleSelectBrewer(brewer)}
-              className={`py-2 px-1 rounded-xl font-mono text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
+              className={`min-w-0 py-2 px-0.5 min-[360px]:px-1 rounded-xl font-mono text-[11px] min-[360px]:text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
                 currentBrewer.id === brewer.id
                   ? settings.darkMode
                     ? 'bg-amber-400 text-zinc-950 border-amber-300'
@@ -383,10 +384,10 @@ export default function App() {
               }`}
             >
               <span className="flex items-center gap-1 truncate max-w-full">
-                {Icon && <Icon className="w-3 h-3 flex-shrink-0" />}
+                {Icon && <Icon className="hidden min-[360px]:block w-3 h-3 flex-shrink-0" />}
                 <span>{label}</span>
               </span>
-              <span className="text-[10px] font-normal opacity-70">{tabRatio}</span>
+              <span className="text-[10px] font-normal">{tabRatio}</span>
             </button>
           ))}
 
@@ -394,7 +395,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowBrewerPicker(true)}
-            className={`py-2 px-1 rounded-xl font-mono text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
+            className={`min-w-0 py-2 px-0.5 min-[360px]:px-1 rounded-xl font-mono text-[11px] min-[360px]:text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
               currentBrewer.id !== 'aeropress' && currentBrewer.id !== 'moka-pot' && currentBrewer.id !== 'cold-brew'
                 ? settings.darkMode
                   ? 'bg-amber-400 text-zinc-950 border-amber-300'
@@ -410,7 +411,7 @@ export default function App() {
                 : (settings.lang === 'hu' ? 'Többi' : 'More')}
               <ChevronDown className="w-3 h-3 flex-shrink-0" />
             </span>
-            <span className="text-[10px] font-normal opacity-70">V60, French</span>
+            <span className="text-[10px] font-normal">V60, French</span>
           </button>
         </div>
 
@@ -438,7 +439,7 @@ export default function App() {
                 {settings.lang === 'hu' ? currentRecipe.nameHu : currentRecipe.nameEn}
               </h2>
               <p className={`text-[11px] truncate mt-1 ${settings.darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                {currentRecipe.tag && <span className="font-semibold text-amber-600 dark:text-amber-400">{currentRecipe.tag} · </span>}
+                {currentRecipe.tag && <span className="font-semibold text-amber-700 dark:text-amber-400">{currentRecipe.tag} · </span>}
                 {formatBrewTime(currentRecipe.brewTimeSec)} · {settings.lang === 'hu' ? currentRecipe.creatorHu : currentRecipe.creatorEn}
               </p>
             </div>
@@ -480,6 +481,11 @@ export default function App() {
             setActiveField(field);
           }}
           onSwap={handleSwap}
+          onStart={() => {
+            sounds.playKeyClick();
+            setTimerViewOnly(false);
+            setShowTimer(true);
+          }}
           themeColor={settings.themeColor}
           volumeUnit={settings.volumeUnit}
           lang={settings.lang}
@@ -506,7 +512,7 @@ export default function App() {
                       : 'bg-white border-zinc-200 text-zinc-600 hover:text-zinc-900 shadow-sm hover:border-zinc-300'
                 }`}
               >
-                <span className={`block text-[10px] uppercase tracking-wider truncate max-w-full ${isSelected ? 'opacity-100 font-bold' : 'opacity-70'}`}>
+                <span className={`block text-[10px] uppercase tracking-wider truncate max-w-full ${isSelected ? 'font-bold' : ''}`}>
                   {t[str]}
                 </span>
                 <span className="font-semibold text-[11px]">1:{presetRatio}</span>
@@ -529,6 +535,9 @@ export default function App() {
           lang={settings.lang}
         />
 
+        </div>
+
+        <div className="flex flex-col gap-3.5 min-w-0">
         {/* Roast Level & Grind Size Helper Guide (with Timemore C2 support!) */}
         <RoastGrindGuide
           roastLevel={roastLevel}
@@ -546,12 +555,13 @@ export default function App() {
         {/* Interactive Step-by-Step Brew Timer Trigger */}
         <button
           type="button"
+          disabled={coffeeNum <= 0}
           onClick={() => {
             sounds.playKeyClick();
             setTimerViewOnly(false);
             setShowTimer(true);
           }}
-          className="cta w-full min-h-14 px-5 rounded-full font-bold text-sm sm:text-base tracking-wide active:scale-[0.98] transition-transform flex items-center justify-center gap-2 cursor-pointer"
+          className="cta disabled:opacity-40 w-full min-h-14 px-5 rounded-full font-bold text-sm sm:text-base tracking-wide active:scale-[0.98] transition-transform flex items-center justify-center gap-2 cursor-pointer"
         >
           <Play className="w-5 h-5 fill-current" />
           <span>
@@ -569,6 +579,7 @@ export default function App() {
             ? t.tipColdBrew
             : 'Coffee Calculator • Bench Scale Ratio Engine'}
         </footer>
+        </div>
       </div>
 
       {/* MODALS */}

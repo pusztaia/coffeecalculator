@@ -50,7 +50,7 @@ export const BrewerPickerModal: React.FC<BrewerPickerModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="p-2 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
+            className="min-h-11 min-w-11 flex items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -140,7 +140,7 @@ export const BrewerPickerModal: React.FC<BrewerPickerModalProps> = ({
                               {lang === 'hu' ? rec.nameHu : rec.nameEn}
                             </span>
                             {rec.tag && (
-                              <span className="text-[11px] px-1 py-0.2 rounded bg-zinc-200 dark:bg-zinc-800 text-amber-700 dark:text-amber-400 font-mono">
+                              <span className="text-[11px] px-1 py-0.2 rounded bg-zinc-200 dark:bg-zinc-800 text-amber-800 dark:text-amber-400 font-mono">
                                 {rec.tag}
                               </span>
                             )}
