@@ -60,7 +60,7 @@ A kitchen-scale style **coffee ratio calculator** and **step-by-step brew timer*
     <td align="center"><img src="docs/screenshots/timer-with-scale.jpg" alt="Brew timer with scale" width="260"><br><sub><b>Timer with scale</b><br>Live weight and target</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/settings.jpg" alt="Settings" width="260"><br><sub><b>Settings</b><br>Language, theme, units, version</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.jpg" alt="Settings" width="260"><br><sub><b>Settings</b><br>Language, theme, version</sub></td>
     <td></td>
     <td></td>
   </tr>
