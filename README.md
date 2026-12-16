@@ -314,7 +314,7 @@ Every push to `main` runs the GitHub Actions workflow in `.github/workflows/depl
 - [Tailwind CSS](https://tailwindcss.com) 4
 - [lucide-react](https://lucide.dev) icons and [canvas-confetti](https://github.com/catdad/canvas-confetti)
 - Web Audio API for sounds, Web Bluetooth for the scale, a service worker for offline use
-- Font: Space Grotesk
+- Font: Space Grotesk, served from `public/fonts` (SIL Open Font License)
 
 ### Design
 

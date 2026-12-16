@@ -1,5 +1,5 @@
 const CACHE = 'coffeecalc-v4'
-const SHELL = ['./', './manifest.json', './favicon.svg']
+const SHELL = ['./', './manifest.json', './favicon.svg', './fonts/space-grotesk-latin.woff2', './fonts/space-grotesk-latin-ext.woff2']
 
 async function save(request, response) {
   const cache = await caches.open(CACHE)

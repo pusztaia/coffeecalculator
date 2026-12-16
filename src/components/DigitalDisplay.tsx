@@ -34,30 +34,24 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
       case 'amber':
         return {
           glow: 'text-amber-400 [text-shadow:0_0_12px_rgba(245,158,11,0.55)]',
-          dim: 'text-amber-950/40 dark:text-amber-500/20',
           borderActive: 'border-amber-500/60 ring-2 ring-amber-500/30 bg-amber-500/5',
           borderInactive: 'border-white/5 hover:border-white/15 bg-white/[0.03]',
           badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-          accent: 'text-amber-400',
         };
       case 'emerald':
         return {
           glow: 'text-emerald-400 [text-shadow:0_0_12px_rgba(16,185,129,0.55)]',
-          dim: 'text-emerald-950/40 dark:text-emerald-500/20',
           borderActive: 'border-emerald-500/60 ring-2 ring-emerald-500/30 bg-emerald-500/5',
           borderInactive: 'border-white/5 hover:border-white/15 bg-white/[0.03]',
           badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-          accent: 'text-emerald-400',
         };
       case 'white':
       default:
         return {
           glow: 'text-zinc-100 [text-shadow:0_0_10px_rgba(255,255,255,0.45)]',
-          dim: 'text-zinc-800/40 dark:text-zinc-600/20',
           borderActive: 'border-zinc-300/60 ring-2 ring-zinc-400/30 bg-zinc-500/5',
           borderInactive: 'border-white/5 hover:border-white/15 bg-white/[0.03]',
           badge: 'bg-zinc-700/40 text-zinc-200 border-zinc-600/40',
-          accent: 'text-zinc-200',
         };
     }
   };

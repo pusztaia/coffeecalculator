@@ -98,7 +98,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', settings.darkMode);
 
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', settings.darkMode ? '#09090b' : '#f4f4f5');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', settings.darkMode ? '#08080d' : '#f1f1f7');
   }, [settings.darkMode]);
 
   useEffect(() => {
