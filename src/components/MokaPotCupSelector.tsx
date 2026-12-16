@@ -8,7 +8,6 @@ interface MokaPotCupSelectorProps {
   selectedCups: number;
   onSelectSize: (size: MokaPotSize) => void;
   themeColor: ThemeColor;
-  darkMode: boolean;
   lang: 'hu' | 'en';
 }
 
@@ -16,7 +15,6 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
   selectedCups,
   onSelectSize,
   themeColor,
-  darkMode,
   lang,
 }) => {
   const t = TRANSLATIONS[lang];
@@ -31,22 +29,22 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
         return 'bg-emerald-500 text-zinc-950 font-bold shadow-lg shadow-emerald-500/20';
       case 'white':
       default:
-        return darkMode ? 'bg-zinc-100 text-zinc-950 font-bold shadow-lg shadow-white/10' : 'bg-zinc-900 text-white font-bold shadow-md';
+        return 'bg-zinc-900 text-white font-bold shadow-md dark:bg-zinc-100 dark:text-zinc-950 dark:shadow-lg dark:shadow-white/10';
     }
   };
 
-  const cardBg = darkMode ? 'bg-zinc-950/70 border-zinc-800/80 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900 shadow-sm';
-  const inactiveBtn = darkMode ? 'bg-zinc-900/90 text-zinc-400 hover:text-zinc-200 border-zinc-800 hover:border-zinc-700' : 'bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200 hover:border-zinc-300';
-  const specsBoxBg = darkMode ? 'bg-zinc-900/60 border-zinc-800/60' : 'bg-zinc-50 border-zinc-200';
+  const cardBg = 'bg-white border-zinc-200 text-zinc-900 shadow-sm dark:bg-zinc-950/70 dark:border-zinc-800/80 dark:text-zinc-100 dark:shadow-none';
+  const inactiveBtn = 'bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200 hover:border-zinc-300 dark:bg-zinc-900/90 dark:text-zinc-400 dark:hover:text-zinc-200 dark:border-zinc-800 dark:hover:border-zinc-700';
+  const specsBoxBg = 'bg-zinc-50 border-zinc-200 dark:bg-zinc-900/60 dark:border-zinc-800/60';
 
   return (
     <div className={`card w-full rounded-3xl border p-3.5 flex flex-col gap-3 transition-colors duration-200 ${cardBg}`}>
       <div className="flex items-center justify-between">
-        <div className={`flex items-center gap-1.5 text-xs font-mono font-medium ${darkMode ? 'text-zinc-300' : 'text-zinc-700'}`}>
+        <div className="flex items-center gap-1.5 text-xs font-mono font-medium text-zinc-700 dark:text-zinc-300">
           <Flame className="w-4 h-4 text-amber-500" />
           <span>{t.cupSize} (Bialetti)</span>
         </div>
-        <span className={`text-[11px] font-mono ${darkMode ? 'text-zinc-500' : 'text-zinc-500'}`}>
+        <span className="text-[11px] font-mono text-zinc-500">
           {currentSize.cups} {t.cups} (~1:{Math.round(currentSize.waterMl / currentSize.coffeeGrams)})
         </span>
       </div>
@@ -75,32 +73,32 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
       {/* Physical Capacity specs box */}
       <div className={`grid grid-cols-3 gap-2 p-2.5 rounded-xl border text-center font-mono ${specsBoxBg}`}>
         <div className="flex flex-col items-center">
-          <span className={`text-[11px] flex items-center gap-1 ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+          <span className="text-[11px] flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
             <Coffee className="w-3 h-3 text-amber-500" />
             {t.coffee}
           </span>
-          <span className={`text-sm font-bold mt-0.5 ${darkMode ? 'text-zinc-200' : 'text-zinc-900'}`}>
+          <span className="text-sm font-bold mt-0.5 text-zinc-900 dark:text-zinc-200">
             {currentSize.coffeeGrams}g
           </span>
         </div>
 
-        <div className={`flex flex-col items-center border-x ${darkMode ? 'border-zinc-800/80' : 'border-zinc-200'}`}>
-          <span className={`text-[11px] flex items-center gap-1 ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+        <div className="flex flex-col items-center border-x border-zinc-200 dark:border-zinc-800/80">
+          <span className="text-[11px] flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
             <Droplet className="w-3 h-3 text-blue-500" />
             {t.boilerWater}
           </span>
-          <span className={`text-sm font-bold mt-0.5 ${darkMode ? 'text-zinc-200' : 'text-zinc-900'}`}>
+          <span className="text-sm font-bold mt-0.5 text-zinc-900 dark:text-zinc-200">
             {currentSize.waterMl}ml
           </span>
-          <span className={`text-[11px] ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>{lang === 'hu' ? 'szelep alá' : 'below valve'}</span>
+          <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{lang === 'hu' ? 'szelep alá' : 'below valve'}</span>
         </div>
 
         <div className="flex flex-col items-center">
-          <span className={`text-[11px] flex items-center gap-1 ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+          <span className="text-[11px] flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
             <Flame className="w-3 h-3 text-emerald-500" />
             {t.expectedYield}
           </span>
-          <span className={`text-sm font-bold mt-0.5 ${darkMode ? 'text-zinc-200' : 'text-zinc-900'}`}>
+          <span className="text-sm font-bold mt-0.5 text-zinc-900 dark:text-zinc-200">
             ~{currentSize.yieldMl}ml
           </span>
         </div>

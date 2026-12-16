@@ -12,7 +12,6 @@ interface KeypadProps {
   onSwap: () => void;
   onNudgeRatio: (delta: number) => void;
   themeColor: ThemeColor;
-  darkMode: boolean;
   ratio: number;
   lang: 'hu' | 'en';
 }
@@ -25,7 +24,6 @@ export const Keypad: React.FC<KeypadProps> = ({
   onSwap,
   onNudgeRatio,
   themeColor,
-  darkMode,
   ratio,
   lang,
 }) => {
@@ -39,47 +37,33 @@ export const Keypad: React.FC<KeypadProps> = ({
   const getAccentKeyClass = () => {
     switch (themeColor) {
       case 'amber':
-        return darkMode
-          ? 'text-amber-400 border-amber-500/30 hover:bg-amber-500/10 active:bg-amber-500/20'
-          : 'text-amber-800 border-amber-500/40 bg-amber-50 hover:bg-amber-100/80 active:bg-amber-200';
+        return 'text-amber-800 border-amber-500/40 bg-amber-50 dark:bg-transparent hover:bg-amber-100/80 active:bg-amber-200 dark:text-amber-400 dark:border-amber-500/30 dark:hover:bg-amber-500/10 dark:active:bg-amber-500/20';
       case 'emerald':
-        return darkMode
-          ? 'text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 active:bg-emerald-500/20'
-          : 'text-emerald-800 border-emerald-500/40 bg-emerald-50 hover:bg-emerald-100/80 active:bg-emerald-200';
+        return 'text-emerald-800 border-emerald-500/40 bg-emerald-50 dark:bg-transparent hover:bg-emerald-100/80 active:bg-emerald-200 dark:text-emerald-400 dark:border-emerald-500/30 dark:hover:bg-emerald-500/10 dark:active:bg-emerald-500/20';
       case 'white':
       default:
-        return darkMode
-          ? 'text-zinc-100 border-zinc-500/40 hover:bg-zinc-700/30 active:bg-zinc-700/50'
-          : 'text-zinc-900 border-zinc-400 bg-zinc-200 hover:bg-zinc-300 active:bg-zinc-400';
+        return 'text-zinc-900 border-zinc-400 bg-zinc-200 dark:bg-transparent hover:bg-zinc-300 active:bg-zinc-400 dark:text-zinc-100 dark:border-zinc-500/40 dark:hover:bg-zinc-700/30 dark:active:bg-zinc-700/50';
     }
   };
 
   const accentClass = getAccentKeyClass();
 
   // Primary circular key styling
-  const numKeyClass = darkMode
-    ? 'card h-14 sm:h-16 w-full rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 text-zinc-100 border border-zinc-800/80 hover:border-zinc-700 font-mono text-2xl sm:text-3xl font-semibold shadow-md active:scale-95 active:bg-zinc-700 transition-all flex items-center justify-center select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none'
-    : 'card h-14 sm:h-16 w-full rounded-2xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-200/90 font-mono text-2xl sm:text-3xl font-semibold shadow-sm active:scale-95 active:bg-zinc-100 transition-all flex items-center justify-center select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none';
+  const numKeyClass = 'card h-14 sm:h-16 w-full rounded-2xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-200/90 font-mono text-2xl sm:text-3xl font-semibold shadow-sm active:scale-95 active:bg-zinc-100 transition-all flex items-center justify-center select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none dark:bg-zinc-900/90 dark:hover:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-800/80 dark:hover:border-zinc-700 dark:shadow-md dark:active:bg-zinc-700';
 
   // Function / utility key styling
-  const funcKeyClass = darkMode
-    ? 'card h-14 sm:h-16 w-full rounded-2xl bg-zinc-950/80 hover:bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200 font-mono text-lg font-medium shadow-sm active:scale-95 transition-all flex items-center justify-center select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none'
-    : 'card h-14 sm:h-16 w-full rounded-2xl bg-zinc-100/90 hover:bg-zinc-200/80 border border-zinc-200 text-zinc-600 hover:text-zinc-900 font-mono text-lg font-medium shadow-sm active:scale-95 transition-all flex items-center justify-center select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none';
+  const funcKeyClass = 'card h-14 sm:h-16 w-full rounded-2xl bg-zinc-100/90 hover:bg-zinc-200/80 border border-zinc-200 text-zinc-600 hover:text-zinc-900 font-mono text-lg font-medium shadow-sm active:scale-95 transition-all flex items-center justify-center select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none dark:bg-zinc-950/80 dark:hover:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 dark:shadow-none';
 
-  const nudgeBarClass = darkMode
-    ? 'bg-zinc-950/70 border-zinc-800/70 text-zinc-400'
-    : 'bg-white border-zinc-200 text-zinc-600 shadow-sm';
+  const nudgeBarClass = 'bg-white border-zinc-200 text-zinc-600 shadow-sm dark:bg-zinc-950/70 dark:border-zinc-800/70 dark:text-zinc-400 dark:shadow-none';
 
-  const nudgeBtnClass = darkMode
-    ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-800 text-zinc-300'
-    : 'bg-zinc-100 hover:bg-zinc-200 border-zinc-200 text-zinc-800';
+  const nudgeBtnClass = 'bg-zinc-100 hover:bg-zinc-200 border-zinc-200 text-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-300';
 
   return (
     <div className="w-full max-w-md lg:max-w-none mx-auto flex flex-col gap-2.5">
       {/* Ratio quick-nudge bar right above keypad */}
       <div className={`card flex items-center justify-between px-1.5 py-1 rounded-2xl border text-xs font-mono ${nudgeBarClass}`}>
         <span className="pl-2 text-xs">
-          <span className="uppercase">{TRANSLATIONS[lang].ratio}</span> 1:<span className={`font-bold ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>{ratio.toFixed(1)}</span>
+          <span className="uppercase">{TRANSLATIONS[lang].ratio}</span> 1:<span className="font-bold text-zinc-900 dark:text-zinc-100">{ratio.toFixed(1)}</span>
         </span>
         <div className="flex items-center gap-1.5">
           <button
@@ -196,7 +180,7 @@ export const Keypad: React.FC<KeypadProps> = ({
         <button
           type="button"
           onClick={() => handleKey(onSwap)}
-          className={`${funcKeyClass} ${darkMode ? 'text-zinc-300 hover:text-white' : 'text-zinc-700 hover:text-zinc-950'}`}
+          className={`${funcKeyClass} text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white`}
           title={tr('Kávé / víz csere', 'Swap Coffee / Water')}
           aria-label={tr('Kávé / víz csere', 'Swap Coffee / Water')}
         >
@@ -221,7 +205,7 @@ export const Keypad: React.FC<KeypadProps> = ({
         <button
           type="button"
           onClick={() => handleKey(() => onDigit('00'))}
-          className={`${numKeyClass} text-xl ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}
+          className={`${numKeyClass} text-xl text-zinc-600 dark:text-zinc-400`}
         >
           00
         </button>

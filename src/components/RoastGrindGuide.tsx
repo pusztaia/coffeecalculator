@@ -15,7 +15,6 @@ interface RoastGrindGuideProps {
   onOpenGrinderPicker: () => void;
   brewerId: string;
   themeColor: ThemeColor;
-  darkMode: boolean;
   isColdBrew?: boolean;
   ownWaterTemp?: boolean;
   lang: 'hu' | 'en';
@@ -29,7 +28,6 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   onOpenGrinderPicker,
   brewerId,
   themeColor,
-  darkMode,
   isColdBrew = false,
   ownWaterTemp = false,
   lang,
@@ -59,24 +57,18 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   const getAccentClass = () => {
     switch (themeColor) {
       case 'amber':
-        return darkMode
-          ? 'text-amber-400 border-amber-500/50 bg-amber-500/10'
-          : 'text-amber-800 border-amber-500 bg-amber-50';
+        return 'text-amber-800 border-amber-500 bg-amber-50 dark:text-amber-400 dark:border-amber-500/50 dark:bg-amber-500/10';
       case 'emerald':
-        return darkMode
-          ? 'text-emerald-400 border-emerald-500/50 bg-emerald-500/10'
-          : 'text-emerald-800 border-emerald-500 bg-emerald-50';
+        return 'text-emerald-800 border-emerald-500 bg-emerald-50 dark:text-emerald-400 dark:border-emerald-500/50 dark:bg-emerald-500/10';
       case 'white':
       default:
-        return darkMode
-          ? 'text-zinc-100 border-zinc-400 bg-zinc-700/30'
-          : 'text-zinc-900 border-zinc-600 bg-zinc-100';
+        return 'text-zinc-900 border-zinc-600 bg-zinc-100 dark:text-zinc-100 dark:border-zinc-400 dark:bg-zinc-700/30';
     }
   };
 
-  const cardBg = darkMode ? 'bg-zinc-950/70 border-zinc-800/80 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900 shadow-sm';
-  const subCardBg = darkMode ? 'bg-zinc-900/60 border-zinc-800/70' : 'bg-zinc-50 border-zinc-200';
-  const inactiveBtn = darkMode ? 'bg-zinc-900/80 text-zinc-400 hover:text-zinc-200 border-zinc-800' : 'bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200';
+  const cardBg = 'bg-white border-zinc-200 text-zinc-900 shadow-sm dark:bg-zinc-950/70 dark:border-zinc-800/80 dark:text-zinc-100 dark:shadow-none';
+  const subCardBg = 'bg-zinc-50 border-zinc-200 dark:bg-zinc-900/60 dark:border-zinc-800/70';
+  const inactiveBtn = 'bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200 dark:bg-zinc-900/80 dark:text-zinc-400 dark:hover:text-zinc-200 dark:border-zinc-800';
 
   const handleAdjustClick = (delta: number) => {
     sounds.playKeyClick();
@@ -91,11 +83,11 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
       {/* 1. Roast Level selection & recommended water temperature */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <span className={`flex items-center gap-1.5 font-medium ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+          <span className="flex items-center gap-1.5 font-medium text-zinc-600 dark:text-zinc-400">
             <Thermometer className="w-4 h-4 text-rose-500" />
             {t.roastLevel} & {t.waterTemp}
           </span>
-          <span className={`font-bold px-2 py-0.5 rounded border ${darkMode ? 'bg-zinc-900 text-zinc-200 border-zinc-800' : 'bg-zinc-100 text-zinc-800 border-zinc-200'}`}>
+          <span className="font-bold px-2 py-0.5 rounded border bg-zinc-100 text-zinc-800 border-zinc-200 dark:bg-zinc-900 dark:text-zinc-200 dark:border-zinc-800">
             {ownWaterTemp
               ? (lang === 'hu' ? 'recept szerint' : 'per recipe')
               : getTempDisplay(roastLevel, isColdBrew, lang)}
@@ -145,13 +137,13 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
       </div>
 
       {/* 2. Grind Size visual scale */}
-      <div className={`pt-2 border-t ${darkMode ? 'border-zinc-900' : 'border-zinc-200'}`}>
+      <div className="pt-2 border-t border-zinc-200 dark:border-zinc-900">
         <div className="flex items-center justify-between mb-2">
-          <span className={`flex items-center gap-1.5 font-medium ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+          <span className="flex items-center gap-1.5 font-medium text-zinc-600 dark:text-zinc-400">
             <Gauge className="w-4 h-4 text-amber-500" />
             {t.grindSize}
           </span>
-          <span className={`font-semibold text-[11px] capitalize ${darkMode ? 'text-zinc-300' : 'text-zinc-800'}`}>
+          <span className="font-semibold text-[11px] capitalize text-zinc-800 dark:text-zinc-300">
             {grindSizes.find((g) => g.id === grindSize)?.label}
           </span>
         </div>
@@ -206,16 +198,16 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
             </button>
           </div>
 
-        <div className={`flex items-center justify-between gap-2 p-2.5 rounded-lg border ${darkMode ? 'bg-zinc-950/20 border-zinc-800/40' : 'bg-white border-zinc-200'}`}>
+        <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg border bg-white border-zinc-200 dark:bg-zinc-950/20 dark:border-zinc-800/40">
           <div>
-            <span className={`text-[11px] block font-medium ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+            <span className="text-[11px] block font-medium text-zinc-600 dark:text-zinc-400">
               {grinder.dial ? t.grinderDial : grinder.unit ? t.grinderSteps : t.grinderClicks}:
             </span>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <span className="text-2xl font-bold font-mono text-amber-700 dark:text-amber-400">
                 {formatSetting(grinder, customClicks)}
               </span>
-              <span className={`text-xs ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">
                 {unit.trim()} ({t.recommended}: {formatRange(grinder, setting.min, setting.max)})
               </span>
             </div>
@@ -227,7 +219,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
               onClick={() => handleAdjustClick(-1)}
               aria-label={lang === 'hu' ? 'Finomabb (-1)' : 'Finer (-1)'}
               className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg border transition-all active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 ${
-                darkMode ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700' : 'bg-white hover:bg-zinc-100 text-zinc-800 border-zinc-300 shadow-sm'
+                'bg-white hover:bg-zinc-100 text-zinc-800 border-zinc-300 shadow-sm dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-200 dark:border-zinc-700 dark:shadow-none'
               }`}
               title={lang === 'hu' ? 'Finomabb (-1)' : 'Finer (-1)'}
             >
@@ -238,7 +230,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
               onClick={() => handleAdjustClick(1)}
               aria-label={lang === 'hu' ? 'Durvább (+1)' : 'Coarser (+1)'}
               className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg border transition-all active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 ${
-                darkMode ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700' : 'bg-white hover:bg-zinc-100 text-zinc-800 border-zinc-300 shadow-sm'
+                'bg-white hover:bg-zinc-100 text-zinc-800 border-zinc-300 shadow-sm dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-200 dark:border-zinc-700 dark:shadow-none'
               }`}
               title={lang === 'hu' ? 'Durvább (+1)' : 'Coarser (+1)'}
             >
@@ -248,7 +240,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
         </div>
 
         {grinder.rpm && rpmNow && (
-          <details className={`text-[11px] px-2 rounded-lg border ${darkMode ? 'bg-zinc-900/80 border-zinc-800 text-zinc-300' : 'bg-zinc-100 border-zinc-200 text-zinc-700'}`}>
+          <details className="text-[11px] px-2 rounded-lg border bg-zinc-100 border-zinc-200 text-zinc-700 dark:bg-zinc-900/80 dark:border-zinc-800 dark:text-zinc-300">
             <summary className="min-h-11 content-center cursor-pointer font-semibold text-amber-800 dark:text-amber-400">
               {lang === 'hu'
                 ? `Az ajánlás ${rpmNow} RPM-et feltételez (állítható: ${grinder.rpm.min}–${grinder.rpm.max})`
@@ -304,7 +296,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
         })()}
 
         {!grinder.unit && (
-          <div className={`flex items-center gap-1.5 text-[11px] italic pt-1 ${darkMode ? 'text-zinc-400' : 'text-zinc-600'}`}>
+          <div className="flex items-center gap-1.5 text-[11px] italic pt-1 text-zinc-600 dark:text-zinc-400">
             <AlertTriangle className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
             <span>{grinder.protectBurrs ? t.zeroPointNote : t.zeroPointNoteGeneric}</span>
           </div>
@@ -319,7 +311,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
               setShowAllMethods(!showAllMethods);
             }}
             className={`w-full min-h-11 px-2.5 rounded-lg border text-[11px] font-sans flex items-center justify-between transition-all cursor-pointer ${
-              darkMode ? 'bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border-zinc-700/60' : 'bg-white hover:bg-zinc-100 text-zinc-700 border-zinc-300 shadow-sm'
+              'bg-white hover:bg-zinc-100 text-zinc-700 border-zinc-300 shadow-sm dark:bg-zinc-800/80 dark:hover:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700/60 dark:shadow-none'
             }`}
           >
             <span className="font-semibold text-amber-700 dark:text-amber-400">
@@ -330,10 +322,10 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
 
           {showAllMethods && (
             <div className={`mt-2 rounded-lg border overflow-hidden text-[10px] font-mono ${
-              darkMode ? 'bg-zinc-950/40 border-zinc-800' : 'bg-white border-zinc-200 shadow-sm'
+              'bg-white border-zinc-200 shadow-sm dark:bg-zinc-950/40 dark:border-zinc-800 dark:shadow-none'
             }`}>
               <div className={`grid grid-cols-5 p-2 font-semibold border-b ${
-                darkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-300' : 'bg-zinc-100 border-zinc-200 text-zinc-700'
+                'bg-zinc-100 border-zinc-200 text-zinc-700 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-300'
               }`}>
                 <span className="col-span-2">{lang === 'hu' ? 'Módszer' : 'Brew Method'}</span>
                 <span className="text-center text-amber-700 dark:text-amber-400">{lang === 'hu' ? 'Világos (1/3)' : 'Light (1/3)'}</span>
@@ -351,7 +343,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
                     <div
                       key={m.id}
                       className={`grid grid-cols-5 p-1.5 items-center hover:bg-amber-500/10 transition-colors ${
-                        darkMode ? 'text-zinc-300' : 'text-zinc-800'
+                        'text-zinc-800 dark:text-zinc-300'
                       }`}
                     >
                       <div className="col-span-2">

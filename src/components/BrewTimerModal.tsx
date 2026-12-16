@@ -15,7 +15,6 @@ interface BrewTimerModalProps {
   waterGrams: number;
   roastLevel: RoastLevel;
   themeColor: ThemeColor;
-  darkMode: boolean;
   lang: 'hu' | 'en';
   onClose: () => void;
   soundEnabled: boolean;
@@ -29,7 +28,6 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   waterGrams: dialedWater,
   roastLevel,
   themeColor,
-  darkMode,
   lang,
   onClose,
   soundEnabled,
@@ -65,7 +63,6 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   const [isActiveTimer, setIsActiveTimer] = useState(!viewOnly || saved.elapsed > 0 || saved.start > 0);
 
   const startRef = useRef(saved.start); // wall-clock start, so the timer stays right when the tab is throttled
-  const D = (dark: string, light: string) => (darkMode ? dark : light);
 
   const scaleWeight = useSyncExternalStore(subscribeScale, getScaleWeight);
   const [scaleError, setScaleError] = useState('');
@@ -245,9 +242,9 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
 
   const getThemeText = () => {
     switch (themeColor) {
-      case 'amber': return D('text-amber-400 [text-shadow:0_0_15px_rgba(245,158,11,0.6)]', 'text-amber-700');
-      case 'emerald': return D('text-emerald-400 [text-shadow:0_0_15px_rgba(16,185,129,0.6)]', 'text-emerald-700');
-      case 'white': default: return D('text-zinc-100 [text-shadow:0_0_15px_rgba(255,255,255,0.4)]', 'text-zinc-900');
+      case 'amber': return 'text-amber-700 dark:text-amber-400 dark:[text-shadow:0_0_15px_rgba(245,158,11,0.6)]';
+      case 'emerald': return 'text-emerald-700 dark:text-emerald-400 dark:[text-shadow:0_0_15px_rgba(16,185,129,0.6)]';
+      case 'white': default: return 'text-zinc-900 dark:text-zinc-100 dark:[text-shadow:0_0_15px_rgba(255,255,255,0.4)]';
     }
   };
 
@@ -255,20 +252,20 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
     switch (themeColor) {
       case 'amber': return 'bg-amber-500';
       case 'emerald': return 'bg-emerald-500';
-      case 'white': default: return D('bg-zinc-100', 'bg-zinc-800');
+      case 'white': default: return 'bg-zinc-800 dark:bg-zinc-100';
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={lang === 'hu' ? recipe.nameHu : recipe.nameEn} tabIndex={-1} className={`outline-none w-full max-w-lg ${D('bg-zinc-950','bg-white')} border ${D('border-zinc-800','border-zinc-200')} rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col gap-3 relative max-h-[92vh] overflow-y-auto`}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={lang === 'hu' ? recipe.nameHu : recipe.nameEn} tabIndex={-1} className="outline-none w-full max-w-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col gap-3 relative max-h-[92vh] overflow-y-auto">
         {/* Header */}
-        <div className={`flex items-center justify-between pb-3 border-b ${D('border-zinc-900','border-zinc-200')}`}>
+        <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-900">
           <div>
             <span className="text-[11px] font-mono tracking-widest text-zinc-500 uppercase block">
               {lang === 'hu' ? recipe.creatorHu : recipe.creatorEn}
             </span>
-            <h3 className={`text-lg font-bold ${D('text-zinc-100','text-zinc-900')}`}>
+            <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
               {lang === 'hu' ? recipe.nameHu : recipe.nameEn}
             </h3>
           </div>
@@ -278,7 +275,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
               onClick={onToggleSound}
               aria-label={soundEnabled ? t.soundOn : t.soundOff}
               title={soundEnabled ? t.soundOn : t.soundOff}
-              className={`min-h-11 min-w-11 flex items-center justify-center rounded-full ${D('bg-zinc-900','bg-zinc-100')} ${D('text-zinc-400','text-zinc-600')} ${D('hover:text-white','hover:text-zinc-900')} ${D('hover:bg-zinc-800','hover:bg-zinc-200')} transition-colors`}
+              className="min-h-11 min-w-11 flex items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
             >
               {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-500" /> : <VolumeX className="w-4 h-4 text-zinc-400" />}
             </button>
@@ -286,7 +283,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label={t.close}
-              className={`min-h-11 min-w-11 flex items-center justify-center rounded-full ${D('bg-zinc-900','bg-zinc-100')} ${D('text-zinc-400','text-zinc-600')} ${D('hover:text-white','hover:text-zinc-900')} ${D('hover:bg-zinc-800','hover:bg-zinc-200')} transition-colors`}
+              className="min-h-11 min-w-11 flex items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -294,18 +291,18 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
         </div>
 
         {/* Scaled dose summary badge */}
-        <div className={`flex items-center justify-between ${D('bg-zinc-900/70','bg-zinc-100')} border ${D('border-zinc-800/80','border-zinc-200')} px-4 py-2 rounded-xl text-xs font-mono ${D('text-zinc-300','text-zinc-700')}`}>
+        <div className="flex items-center justify-between bg-zinc-100 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800/80 px-4 py-2 rounded-xl text-xs font-mono text-zinc-700 dark:text-zinc-300">
           <div>
             <span className="text-zinc-500">{t.coffee}: </span>
-            <span className={`font-bold ${D('text-zinc-100','text-zinc-900')}`}>{coffeeGrams}g</span>
+            <span className="font-bold text-zinc-900 dark:text-zinc-100">{coffeeGrams}g</span>
           </div>
           <div>
             <span className="text-zinc-500">{t.water}: </span>
-            <span className={`font-bold ${D('text-zinc-100','text-zinc-900')}`}>{waterGrams}g</span>
+            <span className="font-bold text-zinc-900 dark:text-zinc-100">{waterGrams}g</span>
           </div>
           <div>
             <span className="text-zinc-500">{t.ratio}: </span>
-            <span className={`font-bold ${D('text-zinc-100','text-zinc-900')}`}>1:{(waterGrams / (coffeeGrams || 1)).toFixed(1)}</span>
+            <span className="font-bold text-zinc-900 dark:text-zinc-100">1:{(waterGrams / (coffeeGrams || 1)).toFixed(1)}</span>
           </div>
         </div>
 
@@ -314,13 +311,13 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
             <button
               type="button"
               onClick={handleConnectScale}
-              className={`flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl border text-xs font-mono cursor-pointer active:scale-95 transition-all ${D('border-zinc-800 bg-zinc-900 text-zinc-300', 'border-zinc-200 bg-zinc-100 text-zinc-700')}`}
+              className="flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl border text-xs font-mono cursor-pointer active:scale-95 transition-all border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
             >
               <Bluetooth className="w-4 h-4" aria-hidden="true" />
               {lang === 'hu' ? 'Mérleg csatlakoztatása' : 'Connect scale'}
             </button>
           ) : (
-            <div className={`flex items-baseline justify-center gap-2 min-h-11 px-4 py-2 rounded-xl border font-mono tabular-nums ${D('border-zinc-800 bg-zinc-900/60', 'border-zinc-200 bg-zinc-100')}`}>
+            <div className="flex items-baseline justify-center gap-2 min-h-11 px-4 py-2 rounded-xl border font-mono tabular-nums border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/60">
               <span className="text-xs text-zinc-500">{lang === 'hu' ? 'Mérleg' : 'Scale'}</span>
               <span className={`text-2xl font-bold ${getThemeText()}`}>{scaleWeight.toFixed(1)}g</span>
               {isActiveTimer && !!currentStep.waterTarget && (
@@ -337,7 +334,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
         {/* Big Digital Scale Chronometer or All Steps List */}
         {!isActiveTimer ? (
           <div className="flex flex-col gap-3">
-            <div className={`flex items-center justify-between text-xs font-mono pb-1 border-b ${D('border-zinc-800/40 text-zinc-400','border-zinc-200 text-zinc-600')}`}>
+            <div className="flex items-center justify-between text-xs font-mono pb-1 border-b border-zinc-200 text-zinc-600 dark:border-zinc-800/40 dark:text-zinc-400">
               <span className="font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                 {lang === 'hu' ? 'Elkészítés Lépései' : 'Brewing Steps'} ({steps.length})
               </span>
@@ -348,7 +345,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
               {steps.map((st, idx) => (
                 <div
                   key={idx}
-                  className={`rounded-2xl ${D('bg-zinc-900/60','bg-zinc-100')} border ${D('border-zinc-800','border-zinc-200')} p-3.5 flex flex-col gap-1.5`}
+                  className="rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 p-3.5 flex flex-col gap-1.5"
                 >
                   <div className="flex items-center justify-between text-xs font-mono">
                     <span className="text-amber-800 dark:text-amber-400 font-bold uppercase tracking-wider">
@@ -361,16 +358,16 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                     </span>
                   </div>
 
-                  <h4 className={`text-sm sm:text-base font-bold ${D('text-zinc-100','text-zinc-900')}`}>
+                  <h4 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100">
                     {lang === 'hu' ? st.titleHu : st.titleEn}
                   </h4>
 
-                  <p className={`text-xs ${D('text-zinc-400','text-zinc-600')} leading-relaxed`}>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                     {lang === 'hu' ? st.descHu : st.descEn}
                   </p>
 
                   {!!st.waterTarget && (
-                    <div className={`mt-1 flex items-center gap-1.5 text-[11px] font-mono font-medium p-1.5 rounded-lg ${D('text-blue-400 bg-blue-950/30 border border-blue-900/50', 'text-blue-700 bg-blue-50 border border-blue-200')}`}>
+                    <div className="mt-1 flex items-center gap-1.5 text-[11px] font-mono font-medium p-1.5 rounded-lg text-blue-700 bg-blue-50 border border-blue-200 dark:text-blue-400 dark:bg-blue-950/30 dark:border-blue-900/50">
                       <span className="flex items-center gap-1.5"><Droplet className="w-3.5 h-3.5" aria-hidden="true" />{t.water}: {st.waterTarget}g {lang === 'hu' ? 'cél' : 'target'}</span>
                     </div>
                   )}
@@ -397,7 +394,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
           </div>
         ) : (
           <>
-            <div className={`flex flex-col items-center justify-center p-5 rounded-2xl ${D('bg-zinc-900/40','bg-zinc-100')} border ${D('border-zinc-800/60','border-zinc-200')} font-mono`}>
+            <div className="flex flex-col items-center justify-center p-5 rounded-2xl bg-zinc-100 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/60 font-mono">
               <div className="flex items-center gap-2 text-xs text-zinc-500 mb-1">
                 <Clock className="w-3.5 h-3.5" />
                 <span>{lang === 'hu' ? 'LÉPÉS' : 'STEP'}: {formatTime(stepEndSec - currentStep.timeSec)} · {lang === 'hu' ? 'ÖSSZ' : 'TOTAL'}: {formatTime(elapsedSec)} / {formatTime(totalBrewSec)}</span>
@@ -423,7 +420,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                     <div
                       key={idx}
                       title={`${lang === 'hu' ? st.titleHu : st.titleEn} · ${formatTime(duration)}`}
-                      className={`h-2 min-w-1.5 rounded-full overflow-hidden ${D('bg-zinc-800', 'bg-zinc-200')}`}
+                      className="h-2 min-w-1.5 rounded-full overflow-hidden bg-zinc-200 dark:bg-zinc-800"
                       style={{ flex: `${Math.max(duration, 1)} 1 0` }}
                     >
                       <div className={`h-full ${getProgressBarClass()}`} style={{ width: `${filled}%` }} />
@@ -435,7 +432,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
 
             {/* Step Guide Card */}
             {currentStep && (
-              <div className={`rounded-2xl ${D('bg-zinc-900/60','bg-zinc-100')} border ${D('border-zinc-800','border-zinc-200')} p-4 flex flex-col gap-2`}>
+              <div className="rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 p-4 flex flex-col gap-2">
                 <div className="flex items-center justify-between text-sm font-mono">
                   <span className="text-amber-800 dark:text-amber-400 font-semibold uppercase tracking-wider">
                     {t.step} {currentStepIndex + 1} / {steps.length}
@@ -445,16 +442,16 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                   </span>
                 </div>
 
-                <h4 className={`text-xl sm:text-2xl font-bold leading-tight ${D('text-zinc-100','text-zinc-900')}`}>
+                <h4 className="text-xl sm:text-2xl font-bold leading-tight text-zinc-900 dark:text-zinc-100">
                   {lang === 'hu' ? currentStep.titleHu : currentStep.titleEn}
                 </h4>
 
-                <p className={`text-base sm:text-lg ${D('text-zinc-300','text-zinc-700')} leading-relaxed`}>
+                <p className="text-base sm:text-lg text-zinc-700 dark:text-zinc-300 leading-relaxed">
                   {lang === 'hu' ? currentStep.descHu : currentStep.descEn}
                 </p>
 
                 {!!currentStep.waterTarget && (
-                  <div className={`mt-1 flex items-center gap-1.5 text-sm sm:text-base font-mono font-medium p-2.5 rounded-lg ${D('text-blue-400 bg-blue-950/30 border border-blue-900/50', 'text-blue-700 bg-blue-50 border border-blue-200')}`}>
+                  <div className="mt-1 flex items-center gap-1.5 text-sm sm:text-base font-mono font-medium p-2.5 rounded-lg text-blue-700 bg-blue-50 border border-blue-200 dark:text-blue-400 dark:bg-blue-950/30 dark:border-blue-900/50">
                     <span className="flex items-center gap-1.5"><Droplet className="w-3.5 h-3.5" aria-hidden="true" />{t.water}: {currentStep.waterTarget}g {lang === 'hu' ? 'cél' : 'target'}</span>
                   </div>
                 )}
@@ -475,7 +472,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                 type="button"
                 onClick={handlePrevStep}
                 disabled={currentStepIndex === 0}
-                className={`p-3 rounded-2xl ${D('bg-zinc-900','bg-zinc-100')} ${D('hover:bg-zinc-800','hover:bg-zinc-200')} disabled:opacity-30 border ${D('border-zinc-800','border-zinc-200')} flex items-center justify-center ${D('text-zinc-300','text-zinc-700')} active:scale-95 transition-all cursor-pointer`}
+                className="p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 disabled:opacity-30 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-300 active:scale-95 transition-all cursor-pointer"
                 title={t.previousStep}
               >
                 <SkipBack className="w-5 h-5" />
@@ -507,7 +504,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                 type="button"
                 onClick={handleNextStep}
                 disabled={currentStepIndex === steps.length - 1}
-                className={`p-3 rounded-2xl ${D('bg-zinc-900','bg-zinc-100')} ${D('hover:bg-zinc-800','hover:bg-zinc-200')} disabled:opacity-30 border ${D('border-zinc-800','border-zinc-200')} flex items-center justify-center ${D('text-zinc-300','text-zinc-700')} active:scale-95 transition-all cursor-pointer`}
+                className="p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 disabled:opacity-30 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-300 active:scale-95 transition-all cursor-pointer"
                 title={t.nextStep}
               >
                 <SkipForward className="w-5 h-5" />
@@ -521,7 +518,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className={`flex items-center gap-1.5 ${D('hover:text-zinc-300','hover:text-zinc-700')} min-h-11 px-2 transition-colors`}
+            className="flex items-center gap-1.5 hover:text-zinc-700 dark:hover:text-zinc-300 min-h-11 px-2 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{t.reset}</span>
@@ -529,7 +526,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className={`${D('hover:text-zinc-300','hover:text-zinc-700')} min-h-11 px-2 transition-colors`}
+            className="hover:text-zinc-700 dark:hover:text-zinc-300 min-h-11 px-2 transition-colors"
           >
             {t.close}
           </button>

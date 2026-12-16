@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import { BREWERS, MOKA_POT_SIZES } from './data/brewers';
 import { getGrinder } from './data/grinders';
 import type { Brewer, Recipe, DisplayField, AppSettings, RoastLevel, MokaPotSize, Strength } from './types/coffee';
@@ -95,7 +95,7 @@ export default function App() {
   const t = TRANSLATIONS[settings.lang];
 
   // Drive Tailwind's `dark:` variant, the page background and the browser chrome colour from one setting
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', settings.darkMode);
 
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', settings.darkMode ? '#08080d' : '#f1f1f7');
@@ -247,7 +247,7 @@ export default function App() {
 
   return (
     <div className={`min-h-screen w-full flex flex-col items-center justify-start p-3 sm:p-5 selection:bg-amber-500 selection:text-black font-sans antialiased transition-colors duration-200 ${
-      settings.darkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-100 text-zinc-900'
+      'bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100'
     }`}>
       <div
         aria-hidden="true"
@@ -290,9 +290,7 @@ export default function App() {
                 setSettings((s) => ({ ...s, darkMode: !s.darkMode }));
               }}
               className={`min-h-11 min-w-11 justify-center px-2 py-1 rounded-xl border text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                settings.darkMode
-                  ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-800 text-amber-400'
-                  : 'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-800 shadow-sm'
+                'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-800 shadow-sm dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-amber-400 dark:shadow-none'
               }`}
               title={settings.darkMode ? t.themeLight : t.themeDark}
               aria-label={settings.darkMode ? t.themeLight : t.themeDark}
@@ -309,9 +307,7 @@ export default function App() {
                 setSettings((s) => ({ ...s, lang: s.lang === 'hu' ? 'en' : 'hu' }));
               }}
               className={`min-h-11 min-w-11 px-2 py-1 rounded-xl border text-xs font-mono font-bold transition-colors cursor-pointer ${
-                settings.darkMode
-                  ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-800 text-zinc-300'
-                  : 'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-800 shadow-sm'
+                'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-800 shadow-sm dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-300 dark:shadow-none'
               }`}
               title="Váltás magyar / angol"
             >
@@ -323,9 +319,7 @@ export default function App() {
               type="button"
               onClick={toggleSound}
               className={`min-h-11 min-w-11 flex items-center justify-center p-1.5 rounded-xl border transition-colors cursor-pointer ${
-                settings.darkMode
-                  ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-800 text-zinc-400 hover:text-white'
-                  : 'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-600 hover:text-zinc-900 shadow-sm'
+                'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-600 hover:text-zinc-900 shadow-sm dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-400 dark:hover:text-white dark:shadow-none'
               }`}
               title={settings.soundEnabled ? t.soundOn : t.soundOff}
               aria-label={settings.soundEnabled ? t.soundOn : t.soundOff}
@@ -345,9 +339,7 @@ export default function App() {
                 setShowSettings(true);
               }}
               className={`min-h-11 min-w-11 flex items-center justify-center p-1.5 rounded-xl border transition-colors cursor-pointer ${
-                settings.darkMode
-                  ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-800 text-zinc-400 hover:text-white'
-                  : 'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-600 hover:text-zinc-900 shadow-sm'
+                'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-600 hover:text-zinc-900 shadow-sm dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-400 dark:hover:text-white dark:shadow-none'
               }`}
               title={t.settings}
               aria-label={t.settings}
@@ -360,7 +352,7 @@ export default function App() {
         <div className="flex flex-col gap-3.5 min-w-0">
         {/* Primary Brewer Switcher Tabs: Focused on AeroPress, Moka Pot & Cold Brew */}
         <div className={`card grid grid-cols-4 gap-1 p-1.5 rounded-3xl border ${
-          settings.darkMode ? 'bg-zinc-950/80 border-zinc-800/80' : 'bg-white border-zinc-200 shadow-sm'
+          'bg-white border-zinc-200 shadow-sm dark:bg-zinc-950/80 dark:border-zinc-800/80 dark:shadow-none'
         }`}>
           {([
             { brewer: BREWERS[0], label: 'AeroPress', icon: null, ratio: `1:${BREWERS[0].recipes[0].defaultRatio}` },
@@ -373,12 +365,8 @@ export default function App() {
               onClick={() => handleSelectBrewer(brewer)}
               className={`min-w-0 py-2 px-0.5 min-[360px]:px-1 rounded-xl font-mono text-[11px] min-[360px]:text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
                 currentBrewer.id === brewer.id
-                  ? settings.darkMode
-                    ? 'bg-amber-400 text-zinc-950 border-amber-300'
-                    : 'bg-zinc-900 text-white border-zinc-900 shadow-sm'
-                  : settings.darkMode
-                    ? 'text-zinc-400 hover:text-zinc-200 border-transparent hover:bg-zinc-900/40'
-                    : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100'
+                  ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm dark:bg-amber-400 dark:text-zinc-950 dark:border-amber-300 dark:shadow-none'
+                  : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-900/40'
               }`}
             >
               <span className="flex items-center gap-1 truncate max-w-full">
@@ -395,12 +383,8 @@ export default function App() {
             onClick={() => setShowBrewerPicker(true)}
             className={`min-w-0 py-2 px-0.5 min-[360px]:px-1 rounded-xl font-mono text-[11px] min-[360px]:text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
               currentBrewer.id !== 'aeropress' && currentBrewer.id !== 'moka-pot' && currentBrewer.id !== 'cold-brew'
-                ? settings.darkMode
-                  ? 'bg-amber-400 text-zinc-950 border-amber-300'
-                  : 'bg-zinc-900 text-white border-zinc-900 shadow-sm'
-                : settings.darkMode
-                  ? 'text-zinc-400 hover:text-zinc-200 border-transparent hover:bg-zinc-900/40'
-                  : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100'
+                ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm dark:bg-amber-400 dark:text-zinc-950 dark:border-amber-300 dark:shadow-none'
+                : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-900/40'
             }`}
           >
             <span className="flex items-center gap-1 truncate max-w-full">
@@ -415,7 +399,7 @@ export default function App() {
 
         {/* Selected Brewer & Recipe Banner Card */}
         <div className={`card w-full rounded-3xl border p-3.5 flex items-center justify-between gap-3 ${
-          settings.darkMode ? 'bg-zinc-950/70 border-zinc-800/80 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
+          'bg-white border-zinc-200 text-zinc-900 dark:bg-zinc-950/70 dark:border-zinc-800/80 dark:text-zinc-100'
         }`}>
           <button
             type="button"
@@ -428,7 +412,7 @@ export default function App() {
             className="flex items-center gap-3 min-w-0 text-left cursor-pointer"
           >
             <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center flex-shrink-0 shadow-inner ${
-              settings.darkMode ? 'bg-zinc-900 border-zinc-800/80' : 'bg-zinc-50 border-zinc-200'
+              'bg-zinc-50 border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800/80'
             }`}>
               <BrewerArtwork brewerId={currentBrewer.id} themeColor={settings.themeColor} size={46} />
             </div>
@@ -436,7 +420,7 @@ export default function App() {
               <h2 className="text-base font-bold leading-tight">
                 {settings.lang === 'hu' ? currentRecipe.nameHu : currentRecipe.nameEn}
               </h2>
-              <p className={`text-[11px] truncate mt-1 ${settings.darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+              <p className="text-[11px] truncate mt-1 text-zinc-500 dark:text-zinc-400">
                 {currentRecipe.tag && <span className="font-semibold text-amber-700 dark:text-amber-400">{currentRecipe.tag} · </span>}
                 {formatBrewTime(currentRecipe.brewTimeSec)} · {settings.lang === 'hu' ? currentRecipe.creatorHu : currentRecipe.creatorEn}
               </p>
@@ -447,9 +431,7 @@ export default function App() {
             type="button"
             onClick={() => setShowBrewerPicker(true)}
             className={`card flex-shrink-0 min-h-11 px-3 rounded-full border text-[11px] font-semibold ${
-              settings.darkMode
-                ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-800 text-zinc-300 hover:text-white'
-                : 'bg-zinc-100 hover:bg-zinc-200 border-zinc-200 text-zinc-800'
+              'bg-zinc-100 hover:bg-zinc-200 border-zinc-200 text-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-300 dark:hover:text-white'
             }`}
           >
             {t.recipe} ▾
@@ -462,7 +444,6 @@ export default function App() {
             selectedCups={mokaCupSize}
             onSelectSize={handleSelectMokaSize}
             themeColor={settings.themeColor}
-            darkMode={settings.darkMode}
             lang={settings.lang}
           />
         )}
@@ -501,12 +482,8 @@ export default function App() {
                 aria-pressed={isSelected}
                 className={`card py-2.5 px-1 rounded-2xl border active:scale-95 transition-all text-center cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
                   isSelected
-                    ? settings.darkMode
-                      ? 'bg-zinc-900 border-amber-500/80 text-amber-400 font-bold shadow-md shadow-amber-500/10 ring-1 ring-amber-500/40'
-                      : 'bg-amber-50 border-amber-400 text-amber-900 font-bold shadow-sm ring-1 ring-amber-400/50'
-                    : settings.darkMode
-                      ? 'bg-zinc-950/70 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
-                      : 'bg-white border-zinc-200 text-zinc-600 hover:text-zinc-900 shadow-sm hover:border-zinc-300'
+                    ? 'bg-amber-50 border-amber-400 text-amber-900 font-bold shadow-sm ring-1 ring-amber-400/50 dark:bg-zinc-900 dark:border-amber-500/80 dark:text-amber-400 dark:shadow-md dark:shadow-amber-500/10 dark:ring-amber-500/40'
+                    : 'bg-white border-zinc-200 text-zinc-600 hover:text-zinc-900 shadow-sm hover:border-zinc-300 dark:bg-zinc-950/70 dark:border-zinc-800/80 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:border-zinc-700 dark:shadow-none'
                 }`}
               >
                 <span className={`block text-[10px] uppercase tracking-wider truncate max-w-full ${isSelected ? 'font-bold' : ''}`}>
@@ -527,7 +504,6 @@ export default function App() {
           onSwap={handleSwap}
           onNudgeRatio={handleNudgeRatio}
           themeColor={settings.themeColor}
-          darkMode={settings.darkMode}
           ratio={ratio}
           lang={settings.lang}
         />
@@ -544,7 +520,6 @@ export default function App() {
           onOpenGrinderPicker={() => setShowGrinderPicker(true)}
           brewerId={currentRecipe.id === 'aeropress-rapid-cold-brew' ? 'aeropress' : currentBrewer.id}
           themeColor={settings.themeColor}
-          darkMode={settings.darkMode}
           isColdBrew={currentBrewer.id === 'cold-brew'}
           ownWaterTemp={currentRecipe.ownWaterTemp}
           lang={settings.lang}
@@ -568,7 +543,7 @@ export default function App() {
         </button>
 
         {/* Footer tip */}
-        <footer className={`text-center text-[11px] font-mono py-3 ${settings.darkMode ? 'text-zinc-500' : 'text-zinc-500'}`}>
+        <footer className="text-center text-[11px] font-mono py-3 text-zinc-500">
           {currentBrewer.id === 'aeropress'
             ? t.tipAeroPress
             : currentBrewer.id === 'moka-pot'
@@ -583,7 +558,6 @@ export default function App() {
       {/* MODALS */}
       {showTimer && (
         <BrewTimerModal
-          darkMode={settings.darkMode}
           recipe={currentRecipe}
           coffeeGrams={coffeeNum}
           waterGrams={waterNum}
