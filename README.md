@@ -270,8 +270,7 @@ Open the gear icon to change:
 - **Language:** English or Hungarian.
 - **Grinder:** the grinder the guide shows settings for (you can also tap the grinder name in the guide).
 - **Display glow color:** amber, phosphor green or pearl white.
-- **Volume unit:** grams or millilitres.
-- **Haptic and audio feedback:** switch the sounds on or off (the speaker button in the header and in the timer does the same).
+- **Sound effects:** switch the sounds on or off (the speaker button in the header and in the timer does the same).
 - **Appearance:** light or dark theme, also reachable with the sun and moon button.
 - **About:** the app version, for example `v1.0.2`.
 
@@ -300,7 +299,7 @@ Open <http://localhost:5173>.
 | `npm run build` | Type check (`tsc -b`) and build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run oxlint |
-| `npm test` | Run the unit tests (gram scaling, the scale packet parser, the grinder tables and timer restore) |
+| `npm test` | Run the unit tests (gram scaling, ratio math, the scale packet parser, the grinder tables and timer restore) |
 
 The `dist/` folder can be served by any static host (GitHub Pages, Netlify, Vercel).
 

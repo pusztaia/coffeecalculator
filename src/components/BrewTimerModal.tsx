@@ -25,8 +25,8 @@ interface BrewTimerModalProps {
 
 export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   recipe,
-  coffeeGrams,
-  waterGrams,
+  coffeeGrams: dialedCoffee,
+  waterGrams: dialedWater,
   roastLevel,
   themeColor,
   darkMode,
@@ -47,6 +47,17 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
       return { start: 0, elapsed: 0 };
     }
   });
+  const doseKey = `coffeecalc-dose-${recipe.id}`;
+  const [dose, setDose] = useState<{ coffee: number; water: number } | null>(() => {
+    if (!saved.start && !saved.elapsed) return null;
+    try {
+      return JSON.parse(localStorage.getItem(doseKey) ?? 'null');
+    } catch {
+      return null;
+    }
+  });
+  const coffeeGrams = dose?.coffee ?? dialedCoffee;
+  const waterGrams = dose?.water ?? dialedWater;
   const [elapsedSec, setElapsedSec] = useState(saved.elapsed);
   const [isRunning, setIsRunning] = useState(saved.start > 0);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -139,10 +150,12 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
       if (isRunning) localStorage.setItem(storeKey, String(startRef.current));
       else if (elapsedSec > 0 && elapsedSec < totalBrewSec) localStorage.setItem(storeKey, String(-elapsedSec));
       else localStorage.removeItem(storeKey);
+      if (localStorage.getItem(storeKey)) localStorage.setItem(doseKey, JSON.stringify({ coffee: coffeeGrams, water: waterGrams }));
+      else localStorage.removeItem(doseKey);
     } catch {
       return;
     }
-  }, [isRunning, elapsedSec, totalBrewSec, storeKey]);
+  }, [isRunning, elapsedSec, totalBrewSec, storeKey, doseKey, coffeeGrams, waterGrams]);
 
   useEffect(() => {
     if (!isRunning || !('wakeLock' in navigator)) return;
@@ -193,6 +206,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
     setElapsedSec(0);
     setCurrentStepIndex(0);
     setIsFinished(false);
+    setDose(null);
   };
 
   const handleNextStep = () => {

@@ -13,6 +13,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { BrewerPickerModal } from './components/BrewerPickerModal';
 import { GrinderPickerModal } from './components/GrinderPickerModal';
 import { sounds } from './utils/audio';
+import { dependentValue } from './utils/ratio';
 import { Settings, Play, ChevronDown, Volume2, VolumeX, Flame, Sun, Moon, Snowflake } from 'lucide-react';
 
 const STRENGTH_RATIOS = {
@@ -25,9 +26,11 @@ const formatBrewTime = (sec: number) => (sec >= 3600 ? `${Math.round(sec / 3600)
 
 const refreshApp = async () => {
   try {
-    const registrations = (await navigator.serviceWorker?.getRegistrations()) ?? [];
-    await Promise.all(registrations.map((r) => r.unregister()));
-    await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+    if (navigator.onLine) {
+      await (await navigator.serviceWorker?.getRegistration())?.unregister();
+      const own = (await caches.keys()).filter((k) => k.startsWith('coffeecalc-'));
+      await Promise.all(own.map((k) => caches.delete(k)));
+    }
   } catch {
     // reload anyway
   }
@@ -40,7 +43,7 @@ const COLD_BREW_BREWER = BREWERS.find((b) => b.id === 'cold-brew')!;
 export default function App() {
   // Application Settings
   const [settings, setSettings] = useState<AppSettings>(() => {
-    const defaults: AppSettings = { volumeUnit: 'g', soundEnabled: true, themeColor: 'amber', darkMode: false, lang: 'hu', grinder: 'timemore-c2' };
+    const defaults: AppSettings = { soundEnabled: true, themeColor: 'amber', darkMode: false, lang: 'hu', grinder: 'timemore-c2' };
     try {
       return { ...defaults, ...JSON.parse(localStorage.getItem('coffeecalc-settings') ?? '{}') };
     } catch {
@@ -94,27 +97,22 @@ export default function App() {
   // Drive Tailwind's `dark:` variant, the page background and the browser chrome colour from one setting
   useEffect(() => {
     document.documentElement.classList.toggle('dark', settings.darkMode);
+
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', settings.darkMode ? '#09090b' : '#f4f4f5');
   }, [settings.darkMode]);
+
+  useEffect(() => {
+    document.documentElement.lang = settings.lang;
+  }, [settings.lang]);
+
   const ratioKind = currentBrewer.id === 'moka-pot' ? 'moka-pot' : currentBrewer.id === 'cold-brew' ? 'cold-brew' : 'filter';
 
   // Helper to recompute dependent field
   const computeDependent = useCallback(
     (source: DisplayField, val: string, currentRatio: number) => {
-      const num = parseFloat(val);
-      if (isNaN(num) || num <= 0) {
-        if (source === 'coffee') setWaterInput('0');
-        else setCoffeeInput('0');
-        return;
-      }
-
-      if (source === 'coffee') {
-        const computedWater = Math.round(num * currentRatio);
-        setWaterInput(computedWater.toString());
-      } else {
-        const computedCoffee = (num / currentRatio).toFixed(1);
-        setCoffeeInput(computedCoffee.endsWith('.0') ? computedCoffee.slice(0, -2) : computedCoffee);
-      }
+      const next = dependentValue(source, val, currentRatio);
+      if (source === 'coffee') setWaterInput(next);
+      else setCoffeeInput(next);
     },
     []
   );
@@ -137,6 +135,7 @@ export default function App() {
     setReplaceOnType(false);
     if (activeField === 'coffee') setCoffeeInput(current + '.');
     else setWaterInput(current + '.');
+    computeDependent(activeField, current + '.', ratio);
   };
 
   const handleBackspace = () => {
@@ -192,7 +191,7 @@ export default function App() {
       setCoffeeInput(size3.coffeeGrams.toString());
       setWaterInput(size3.waterMl.toString());
       setMokaCupSize(size3.cups);
-      setRatio(parseFloat((size3.waterMl / size3.coffeeGrams).toFixed(1)));
+      setRatio(size3.waterMl / size3.coffeeGrams);
     } else {
       setCoffeeInput(rec.defaultCoffee.toString());
       setWaterInput(rec.defaultWater.toString());
@@ -206,8 +205,7 @@ export default function App() {
     setMokaCupSize(size.cups);
     setCoffeeInput(size.coffeeGrams.toString());
     setWaterInput(size.waterMl.toString());
-    const r = parseFloat((size.waterMl / size.coffeeGrams).toFixed(1));
-    setRatio(r);
+    setRatio(size.waterMl / size.coffeeGrams);
   };
 
   // Strength preset buttons
@@ -225,7 +223,7 @@ export default function App() {
   // Keyboard shortcut listener for desktop users
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (showTimer || showSettings || showBrewerPicker || showGrinderPicker || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.defaultPrevented || showTimer || showSettings || showBrewerPicker || showGrinderPicker || e.ctrlKey || e.metaKey || e.altKey) return;
 
       if (e.key >= '0' && e.key <= '9') {
         handleDigit(e.key);
@@ -487,7 +485,6 @@ export default function App() {
             setShowTimer(true);
           }}
           themeColor={settings.themeColor}
-          volumeUnit={settings.volumeUnit}
           lang={settings.lang}
         />
 
@@ -549,6 +546,7 @@ export default function App() {
           themeColor={settings.themeColor}
           darkMode={settings.darkMode}
           isColdBrew={currentBrewer.id === 'cold-brew'}
+          ownWaterTemp={currentRecipe.ownWaterTemp}
           lang={settings.lang}
         />
 

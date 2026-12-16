@@ -17,6 +17,7 @@ interface RoastGrindGuideProps {
   themeColor: ThemeColor;
   darkMode: boolean;
   isColdBrew?: boolean;
+  ownWaterTemp?: boolean;
   lang: 'hu' | 'en';
 }
 
@@ -30,6 +31,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   themeColor,
   darkMode,
   isColdBrew = false,
+  ownWaterTemp = false,
   lang,
 }) => {
   const t = TRANSLATIONS[lang];
@@ -94,7 +96,9 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
             {t.roastLevel} & {t.waterTemp}
           </span>
           <span className={`font-bold px-2 py-0.5 rounded border ${darkMode ? 'bg-zinc-900 text-zinc-200 border-zinc-800' : 'bg-zinc-100 text-zinc-800 border-zinc-200'}`}>
-            {getTempDisplay(roastLevel, isColdBrew, lang)}
+            {ownWaterTemp
+              ? (lang === 'hu' ? 'recept szerint' : 'per recipe')
+              : getTempDisplay(roastLevel, isColdBrew, lang)}
           </span>
         </div>
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowLeftRight, Play } from 'lucide-react';
-import type { DisplayField, ThemeColor, VolumeUnit } from '../types/coffee';
+import type { DisplayField, ThemeColor } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
 
 interface DigitalDisplayProps {
@@ -12,7 +12,6 @@ interface DigitalDisplayProps {
   onSwap: () => void;
   onStart: () => void;
   themeColor: ThemeColor;
-  volumeUnit: VolumeUnit;
   lang: 'hu' | 'en';
 }
 
@@ -25,7 +24,6 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
   onSwap,
   onStart,
   themeColor,
-  volumeUnit,
   lang,
 }) => {
   const t = TRANSLATIONS[lang];
@@ -147,7 +145,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
           type="button"
           onClick={() => onSelectField('water')}
           aria-pressed={activeField === 'water'}
-          aria-label={`${t.water}: ${formatDisplay(waterValue)} ${volumeUnit}`}
+          aria-label={`${t.water}: ${formatDisplay(waterValue)} g`}
           className={`flex flex-col text-left p-3 rounded-2xl border transition-all duration-200 cursor-pointer relative overflow-hidden group focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
             activeField === 'water' ? styles.borderActive : styles.borderInactive
           }`}
@@ -174,7 +172,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
               {formatDisplay(waterValue)}
             </span>
             <span className="ml-1 text-sm sm:text-base font-normal text-zinc-500">
-              {volumeUnit}
+              g
             </span>
           </div>
         </button>

@@ -6,8 +6,6 @@ export type BrewerId =
   | 'french-press' 
   | 'cold-brew';
 
-export type VolumeUnit = 'ml' | 'g';
-
 export type Strength = 'mild' | 'balanced' | 'strong' | 'concentrate';
 
 export type RoastLevel = 'light' | 'medium' | 'dark';
@@ -16,7 +14,6 @@ export type GrindSize = 'fine' | 'medium-fine' | 'medium' | 'medium-coarse' | 'c
 
 export interface MokaPotSize {
   cups: number;
-  label: string;
   coffeeGrams: number; // typical basket capacity
   waterMl: number;     // boiler water to safety valve
   yieldMl: number;     // typical coffee yield
@@ -37,8 +34,6 @@ export interface Recipe {
   nameHu: string;
   creatorEn: string;
   creatorHu: string;
-  descEn: string;
-  descHu: string;
   defaultRatio: number;   // e.g. 15 for 1:15, or 8 for 1:8
   defaultCoffee: number;  // grams
   defaultWater: number;   // grams
@@ -55,9 +50,6 @@ export interface Brewer {
   nameHu: string;
   subtitleEn: string;
   subtitleHu: string;
-  defaultRatio: number;
-  defaultCoffee: number;
-  defaultWater: number;
   recipes: Recipe[];
 }
 
@@ -66,7 +58,6 @@ export type DisplayField = 'coffee' | 'water';
 export type ThemeColor = 'amber' | 'emerald' | 'white';
 
 export interface AppSettings {
-  volumeUnit: VolumeUnit;
   soundEnabled: boolean;
   themeColor: ThemeColor;
   darkMode: boolean;

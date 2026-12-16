@@ -22,12 +22,12 @@ export const scaleGrams = (
   );
 
 export const MOKA_POT_SIZES: MokaPotSize[] = [
-  { cups: 1, label: '1-Cup (Bialetti Express)', coffeeGrams: 7, waterMl: 60, yieldMl: 40 },
-  { cups: 2, label: '2-Cup (Bialetti Express)', coffeeGrams: 11, waterMl: 100, yieldMl: 70 },
-  { cups: 3, label: '3-Cup (Standard Bialetti)', coffeeGrams: 16, waterMl: 150, yieldMl: 110 },
-  { cups: 4, label: '4-Cup (Medium)', coffeeGrams: 20, waterMl: 190, yieldMl: 140 },
-  { cups: 6, label: '6-Cup (Large Family)', coffeeGrams: 30, waterMl: 300, yieldMl: 220 },
-  { cups: 9, label: '9-Cup (Extra Large)', coffeeGrams: 45, waterMl: 450, yieldMl: 330 },
+  { cups: 1, coffeeGrams: 7, waterMl: 60, yieldMl: 40 },
+  { cups: 2, coffeeGrams: 11, waterMl: 100, yieldMl: 70 },
+  { cups: 3, coffeeGrams: 16, waterMl: 150, yieldMl: 110 },
+  { cups: 4, coffeeGrams: 20, waterMl: 190, yieldMl: 140 },
+  { cups: 6, coffeeGrams: 30, waterMl: 300, yieldMl: 220 },
+  { cups: 9, coffeeGrams: 45, waterMl: 450, yieldMl: 330 },
 ];
 
 export const BREWERS: Brewer[] = [
@@ -37,9 +37,6 @@ export const BREWERS: Brewer[] = [
     nameHu: 'AeroPress (Hagyományos)',
     subtitleEn: 'Clean, versatile immersion filter brew',
     subtitleHu: 'Tiszta, sokoldalú immerziós és nyomásos kávé',
-    defaultRatio: 15, // 1:15
-    defaultCoffee: 15,
-    defaultWater: 225,
     recipes: [
       {
         id: 'hoffmann-aeropress',
@@ -47,9 +44,7 @@ export const BREWERS: Brewer[] = [
         nameHu: 'James Hoffmann Mesterfőzete',
         creatorEn: 'James Hoffmann (World Barista Champion)',
         creatorHu: 'James Hoffmann (Világbajnok barista)',
-        descEn: 'Low temperature (80-85°C), gentle 30s press.',
-        descHu: 'Alacsonyabb hőfok (80-85°C), kíméletes lassú lenyomás.',
-        defaultRatio: 18, // 11g to 200g water (approx 1:18.2)
+        defaultRatio: 18.2,
         defaultCoffee: 11,
         defaultWater: 200,
         grindSize: 'medium-fine',
@@ -70,8 +65,6 @@ export const BREWERS: Brewer[] = [
         nameHu: 'Tim Wendelboe Északi Stílus',
         creatorEn: 'Tim Wendelboe',
         creatorHu: 'Tim Wendelboe',
-        descEn: '14g coffee to 200g water (1:14.3). Clean, aromatic, highlighting origin notes.',
-        descHu: '14g kávé 200g vízhez (1:14.3). Kiemelkedően tiszta, gyümölcsös és aromás ízvilág.',
         defaultRatio: 14.3,
         defaultCoffee: 14,
         defaultWater: 200,
@@ -92,9 +85,7 @@ export const BREWERS: Brewer[] = [
         nameHu: 'Intenzív Sűrítmény / Koncentrátum',
         creatorEn: 'Alan Adler (AeroPress Creator)',
         creatorHu: 'Alan Adler (AeroPress feltalálója)',
-        descEn: 'Short, intense shot (1:5 to 1:6 ratio). Perfect for Americanos, Lattes or Iced Coffee.',
-        descHu: 'Rövid, sűrű koncentrátum (1:5 - 1:6). Kiváló tejeskávéhoz, jegeskávéhoz vagy americanóhoz.',
-        defaultRatio: 5.5,
+        defaultRatio: 5.56,
         defaultCoffee: 18,
         defaultWater: 100,
         grindSize: 'fine',
@@ -115,9 +106,6 @@ export const BREWERS: Brewer[] = [
     nameHu: 'AeroPress (Fordított Módszer)',
     subtitleEn: 'Zero drip-through, maximum immersion control',
     subtitleHu: 'Nulla korai csepegés, teljes áztatási kontroll',
-    defaultRatio: 14,
-    defaultCoffee: 15,
-    defaultWater: 210,
     recipes: [
       {
         id: 'classic-inverted',
@@ -125,8 +113,6 @@ export const BREWERS: Brewer[] = [
         nameHu: 'Klasszikus Bajnoki Fordított',
         creatorEn: 'AeroPress Champions',
         creatorHu: 'AeroPress Bajnokok',
-        descEn: 'Upside down AeroPress: bloom, steep, flip and press. Full body and rich extraction.',
-        descHu: 'Fordított henger: előáztatás, teljes merülés, átfordítás és préselés.',
         defaultRatio: 14,
         defaultCoffee: 15,
         defaultWater: 210,
@@ -149,9 +135,6 @@ export const BREWERS: Brewer[] = [
     nameHu: 'Kotyogós (Moka Pot)',
     subtitleEn: 'Iconic rich & bold stovetop brewer',
     subtitleHu: 'Klasszikus kotyogós intenzív, testes kávéélmény',
-    defaultRatio: 9.4,
-    defaultCoffee: 16,
-    defaultWater: 150,
     recipes: [
       {
         id: 'hoffmann-moka',
@@ -160,8 +143,6 @@ export const BREWERS: Brewer[] = [
         nameHu: 'James Hoffmann Újhullámos Kotyogós',
         creatorEn: 'James Hoffmann',
         creatorHu: 'James Hoffmann',
-        descEn: 'Boiling water in base, medium-low flame, cold wet towel wrap right when blonding starts.',
-        descHu: 'Forrásban lévő víz a tartályba, közepes-alacsony láng, azonnali hűtés amint habosodik.',
         defaultRatio: 9.4,
         defaultCoffee: 16,
         defaultWater: 150,
@@ -184,8 +165,6 @@ export const BREWERS: Brewer[] = [
         nameHu: 'Hagyományos Olasz Családi',
         creatorEn: 'Bialetti Tradition',
         creatorHu: 'Bialetti Hagyomány',
-        descEn: 'Cold fresh water, gentle stovetop heat, pure bold Italian wake-up coffee.',
-        descHu: 'Hideg friss víz, hagyományos kotyogás a tűzhelyen, határozott olasz reggeli kávé.',
         defaultRatio: 9.4,
         defaultCoffee: 16,
         defaultWater: 150,
@@ -208,9 +187,6 @@ export const BREWERS: Brewer[] = [
     nameHu: 'Hario V60 (Kézi Csepegtető)',
     subtitleEn: 'Clarity and bright fruit notes with conical spiral filter',
     subtitleHu: 'Tiszta, gyümölcsös és világos ízjegyek kúpos filterrel',
-    defaultRatio: 16, // 1:16
-    defaultCoffee: 15,
-    defaultWater: 240,
     recipes: [
       {
         id: 'tetsu-4-6',
@@ -218,8 +194,6 @@ export const BREWERS: Brewer[] = [
         nameHu: 'Tetsu Kasuya 4:6 Módszer',
         creatorEn: 'Tetsu Kasuya (WBrC Champion)',
         creatorHu: 'Tetsu Kasuya (Világbajnok)',
-        descEn: 'Coarse grind, 5 pours: first 40% tunes sweetness/acidity, remaining 60% adjusts strength.',
-        descHu: 'Durvább őrlés, 5 felöntés: az első 40% az édességet, a maradék 60% a testességet szabályozza.',
         defaultRatio: 15,
         defaultCoffee: 20,
         defaultWater: 300,
@@ -242,9 +216,6 @@ export const BREWERS: Brewer[] = [
     nameHu: 'French Press (Dugattyús)',
     subtitleEn: 'Full immersion with heavy body and natural oils',
     subtitleHu: 'Teljes testes kávé gazdag természetes olajokkal',
-    defaultRatio: 15,
-    defaultCoffee: 30,
-    defaultWater: 450,
     recipes: [
       {
         id: 'hoffmann-french-press',
@@ -253,9 +224,7 @@ export const BREWERS: Brewer[] = [
         nameHu: 'James Hoffmann French Press Technika',
         creatorEn: 'James Hoffmann',
         creatorHu: 'James Hoffmann',
-        descEn: 'Coarse-medium grind, 4 min steep, break crust, spoon foam, 5 min settle, plunge only surface.',
-        descHu: '4 perc áztatás, kéreg feltörése, hab leszedése, 5 perc leülepedés, szűrő csak a felszínig.',
-        defaultRatio: 16.6,
+        defaultRatio: 16.67,
         defaultCoffee: 30,
         defaultWater: 500,
         grindSize: 'medium-coarse',
@@ -276,9 +245,6 @@ export const BREWERS: Brewer[] = [
     nameHu: 'Cold Brew (Hideg Áztatás)',
     subtitleEn: '12-24h smooth, ultra-low acidity cold brew',
     subtitleHu: '12-24 órás selymes, savmentes hideg kávé',
-    defaultRatio: 10, // 1:10
-    defaultCoffee: 80,
-    defaultWater: 800,
     recipes: [
       {
         id: 'hoffmann-cold-brew',
@@ -286,8 +252,6 @@ export const BREWERS: Brewer[] = [
         nameHu: 'James Hoffmann 18 órás Koncentrátum',
         creatorEn: 'James Hoffmann (calculate.coffee)',
         creatorHu: 'James Hoffmann',
-        descEn: 'Coarse grind, 1:10 ratio, 18-24 hours cold steeping. Versatile concentrate to pour over ice with water, milk or tonic.',
-        descHu: 'Durva őrlés, 1:10 arány, 18-24 órás áztatás szobahőn vagy hűtőben. Sokoldalú koncentrátum jégre, vízzel, tejjel vagy tonikkal hígítva.',
         defaultRatio: 10,
         defaultCoffee: 80,
         defaultWater: 800,
@@ -308,8 +272,6 @@ export const BREWERS: Brewer[] = [
         nameHu: 'Klasszikus Toddy (Azonnal Fogyasztható)',
         creatorEn: 'Classic 1964 Toddy Recipe',
         creatorHu: 'Klasszikus Toddy Recept',
-        descEn: '1:15 to 1:16 ratio, 12-16 hours steep. Smooth, refreshing cold brew you can pour straight over ice with zero dilution.',
-        descHu: '1:15 - 1:16 arány, 12-16 óra áztatás. Selymes, üdítő hideg kávé, amit hígítás nélkül közvetlenül jégre tölthetsz.',
         defaultRatio: 15,
         defaultCoffee: 60,
         defaultWater: 900,
@@ -330,8 +292,6 @@ export const BREWERS: Brewer[] = [
         nameHu: 'AeroPress 2 Perces Gyors Hidegfőzet',
         creatorEn: 'Alan Adler (AeroPress Creator)',
         creatorHu: 'Alan Adler (AeroPress feltalálója)',
-        descEn: 'Medium-fine grind, room temp or chilled water, brisk 1-minute stir and smooth press over ice cubes. Delicious cold coffee in 2 minutes flat!',
-        descHu: 'Közepesen finom őrlemény, szoba-hőmérsékletű vagy hideg víz, 1 perces intenzív keverés, lassú préselés jégre. Frissítő hideg kávé 2 perc alatt!',
         defaultRatio: 7.5,
         defaultCoffee: 16,
         defaultWater: 120,

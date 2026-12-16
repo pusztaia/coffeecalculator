@@ -124,33 +124,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </select>
         </div>
 
-        {/* Units Configuration */}
-        <div className="flex flex-col gap-3 pt-2 border-t border-zinc-200 dark:border-zinc-900 font-mono text-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-zinc-600 dark:text-zinc-400">{t.volumeUnit}</span>
-            <div className="flex rounded-lg bg-zinc-100 dark:bg-zinc-900 p-0.5 border border-zinc-200 dark:border-zinc-800">
-              <button
-                type="button"
-                onClick={() => onUpdateSettings({ volumeUnit: 'g' })}
-                className={`min-h-11 min-w-11 rounded-md text-xs font-bold transition-all ${
-                  settings.volumeUnit === 'g' ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-white' : 'text-zinc-500'
-                }`}
-              >
-                g
-              </button>
-              <button
-                type="button"
-                onClick={() => onUpdateSettings({ volumeUnit: 'ml' })}
-                className={`min-h-11 min-w-11 rounded-md text-xs font-bold transition-all ${
-                  settings.volumeUnit === 'ml' ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-white' : 'text-zinc-500'
-                }`}
-              >
-                ml
-              </button>
-            </div>
-          </div>
-        </div>
-
         {/* Audio / Haptic Toggle */}
         <div className="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-900 font-mono text-xs">
           <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">

@@ -85,7 +85,7 @@ export const BrewerPickerModal: React.FC<BrewerPickerModalProps> = ({
                     {lang === 'hu' ? brewer.nameHu.split(' ')[0] : brewer.nameEn.split(' ')[0]}
                   </span>
                   <span className="text-[10px] text-zinc-500 font-mono mt-0.5">
-                    1:{brewer.defaultRatio}
+                    1:{brewer.recipes[0].defaultRatio}
                   </span>
                 </button>
               );
