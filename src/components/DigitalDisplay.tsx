@@ -69,9 +69,9 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
   return (
     <div className={`hero w-full relative rounded-3xl p-3 sm:p-4 border ${heroTint}`}>
       {/* Scale header bar: TARE / LED dots / Status */}
-      <div className="flex items-center justify-between pb-2 mb-2 text-xs tracking-widest text-zinc-500 font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 text-xs tracking-widest text-zinc-500 tabular-nums">
         <span className="font-semibold text-zinc-300">1 : {ratio.toFixed(1)}</span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             onClick={onSwap}
@@ -96,7 +96,7 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
       </div>
 
       {/* Main dual-readout display grid */}
-      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-2 sm:gap-3">
         {/* COFFEE FIELD */}
         <button
           type="button"
@@ -110,17 +110,17 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
           {/* Active indicator dot */}
           {activeField === 'coffee' && (
             <div className="absolute top-2 right-2 flex items-center gap-1">
-              <span className={`text-xs font-mono uppercase px-1.5 py-0.5 rounded font-semibold tracking-wider ${styles.badge}`}>
+              <span className={`text-xs tabular-nums uppercase px-1.5 py-0.5 rounded font-semibold tracking-wider ${styles.badge}`}>
                 {lang === 'hu' ? 'Bevitel' : 'Input'}
               </span>
             </div>
           )}
 
-          <div className="text-xs font-mono font-medium tracking-widest text-zinc-400 mb-1 flex items-center justify-between">
+          <div className="text-xs tabular-nums font-medium tracking-widest text-zinc-400 mb-1 flex items-center justify-between">
             <span>{t.coffee}</span>
           </div>
 
-          <div className="mt-1 flex items-baseline justify-end overflow-hidden font-mono">
+          <div className="mt-1 flex items-baseline justify-end overflow-hidden tabular-nums">
             <span
               className={`text-5xl font-bold tracking-tighter transition-all duration-150 tabular-nums ${
                 activeField === 'coffee' ? styles.glow : 'text-zinc-300 group-hover:text-zinc-100'
@@ -147,17 +147,17 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
           {/* Active indicator dot */}
           {activeField === 'water' && (
             <div className="absolute top-2 right-2 flex items-center gap-1">
-              <span className={`text-xs font-mono uppercase px-1.5 py-0.5 rounded font-semibold tracking-wider ${styles.badge}`}>
+              <span className={`text-xs tabular-nums uppercase px-1.5 py-0.5 rounded font-semibold tracking-wider ${styles.badge}`}>
                 {lang === 'hu' ? 'Bevitel' : 'Input'}
               </span>
             </div>
           )}
 
-          <div className="text-xs font-mono font-medium tracking-widest text-zinc-400 mb-1 flex items-center justify-between">
+          <div className="text-xs tabular-nums font-medium tracking-widest text-zinc-400 mb-1 flex items-center justify-between">
             <span>{t.water}</span>
           </div>
 
-          <div className="mt-1 flex items-baseline justify-end overflow-hidden font-mono">
+          <div className="mt-1 flex items-baseline justify-end overflow-hidden tabular-nums">
             <span
               className={`text-5xl font-bold tracking-tighter transition-all duration-150 tabular-nums ${
                 activeField === 'water' ? styles.glow : 'text-zinc-300 group-hover:text-zinc-100'

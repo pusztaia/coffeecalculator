@@ -34,6 +34,8 @@
 
 :root {
   color-scheme: light;
+  scrollbar-width: thin;
+  scrollbar-color: #a1a1aa #e4e4e7;
   font-family: var(--font-sans);
 }
 
@@ -54,6 +56,7 @@ body {
 
 .dark {
   color-scheme: dark;
+  scrollbar-color: #27272a #18181b;
 }
 
 /* zinc-500 is the muted text colour; dark surfaces need the lighter step */
@@ -65,11 +68,6 @@ body {
 .dark body {
   background-color: #08080d;
   color: #f4f4f5;
-}
-
-.font-mono {
-  font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
 }
 
 .card {
@@ -117,37 +115,6 @@ button {
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Custom Scrollbar for modal content */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #e4e4e7;
-}
-
-.dark ::-webkit-scrollbar-track {
-  background: #18181b;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #a1a1aa;
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #71717a;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #27272a;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
 }
 
 /* Visible keyboard focus */

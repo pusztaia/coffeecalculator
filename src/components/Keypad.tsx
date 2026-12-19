@@ -49,10 +49,10 @@ export const Keypad: React.FC<KeypadProps> = ({
   const accentClass = getAccentKeyClass();
 
   // Primary circular key styling
-  const numKeyClass = 'card h-14 sm:h-16 w-full rounded-2xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-200/90 font-mono text-2xl sm:text-3xl font-semibold shadow-sm active:scale-95 active:bg-zinc-100 transition-all flex items-center justify-center select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none dark:bg-zinc-900/90 dark:hover:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-800/80 dark:hover:border-zinc-700 dark:shadow-md dark:active:bg-zinc-700';
+  const numKeyClass = 'card h-14 sm:h-16 w-full rounded-2xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-200/90 tabular-nums text-2xl sm:text-3xl font-semibold shadow-sm active:scale-95 active:bg-zinc-100 transition-all flex items-center justify-center select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none dark:bg-zinc-900/90 dark:hover:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-800/80 dark:hover:border-zinc-700 dark:shadow-md dark:active:bg-zinc-700';
 
   // Function / utility key styling
-  const funcKeyClass = 'card h-14 sm:h-16 w-full rounded-2xl bg-zinc-100/90 hover:bg-zinc-200/80 border border-zinc-200 text-zinc-600 hover:text-zinc-900 font-mono text-lg font-medium shadow-sm active:scale-95 transition-all flex items-center justify-center select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none dark:bg-zinc-950/80 dark:hover:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 dark:shadow-none';
+  const funcKeyClass = 'card h-14 sm:h-16 w-full rounded-2xl bg-zinc-100/90 hover:bg-zinc-200/80 border border-zinc-200 text-zinc-600 hover:text-zinc-900 tabular-nums text-lg font-medium shadow-sm active:scale-95 transition-all flex items-center justify-center select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none dark:bg-zinc-950/80 dark:hover:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 dark:shadow-none';
 
   const nudgeBarClass = 'bg-white border-zinc-200 text-zinc-600 shadow-sm dark:bg-zinc-950/70 dark:border-zinc-800/70 dark:text-zinc-400 dark:shadow-none';
 
@@ -61,7 +61,7 @@ export const Keypad: React.FC<KeypadProps> = ({
   return (
     <div className="w-full max-w-md lg:max-w-none mx-auto flex flex-col gap-2.5">
       {/* Ratio quick-nudge bar right above keypad */}
-      <div className={`card flex items-center justify-between px-1.5 py-1 rounded-2xl border text-xs font-mono ${nudgeBarClass}`}>
+      <div className={`card flex items-center justify-between px-1.5 py-1 rounded-2xl border text-xs tabular-nums ${nudgeBarClass}`}>
         <span className="pl-2 text-xs">
           <span className="uppercase">{TRANSLATIONS[lang].ratio}</span> 1:<span className="font-bold text-zinc-900 dark:text-zinc-100">{ratio.toFixed(1)}</span>
         </span>

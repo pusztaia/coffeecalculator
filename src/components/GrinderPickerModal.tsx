@@ -21,7 +21,7 @@ export const GrinderPickerModal: React.FC<GrinderPickerModalProps> = ({ currentG
     <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4">
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t.grinder} tabIndex={-1} className="outline-none w-full max-w-md bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 shadow-2xl flex flex-col gap-4 max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-900">
-          <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 font-mono">{t.grinder}</h3>
+          <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">{t.grinder}</h3>
           <button
             type="button"
             onClick={onClose}
@@ -44,7 +44,7 @@ export const GrinderPickerModal: React.FC<GrinderPickerModalProps> = ({ currentG
                   onSelect(g.id);
                   onClose();
                 }}
-                className={`min-h-14 px-4 py-2.5 rounded-2xl border flex items-center justify-between gap-3 text-left font-mono transition-all cursor-pointer ${
+                className={`min-h-14 px-4 py-2.5 rounded-2xl border flex items-center justify-between gap-3 text-left tabular-nums transition-all cursor-pointer ${
                   isSelected
                     ? 'bg-zinc-100 dark:bg-zinc-900 border-amber-500/70 ring-1 ring-amber-500/40'
                     : 'bg-zinc-100 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -52,7 +52,7 @@ export const GrinderPickerModal: React.FC<GrinderPickerModalProps> = ({ currentG
               >
                 <span className="flex flex-col">
                   <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{g.name}</span>
-                  <span className="text-[11px] text-zinc-500">
+                  <span className="text-xs text-zinc-500">
                     {g.hint?.[lang] ?? (g.dial ? 'rotation.number.tick' : lang === 'hu' ? 'kattintás nullától' : 'clicks from zero')}
                   </span>
                 </span>

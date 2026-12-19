@@ -38,19 +38,19 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
   const specsBoxBg = 'bg-zinc-50 border-zinc-200 dark:bg-zinc-900/60 dark:border-zinc-800/60';
 
   return (
-    <div className={`card w-full rounded-3xl border p-3.5 flex flex-col gap-3 transition-colors duration-200 ${cardBg}`}>
+    <div className={`card w-full rounded-3xl border @container p-3.5 flex flex-col gap-3 transition-colors duration-200 ${cardBg}`}>
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-xs font-mono font-medium text-zinc-700 dark:text-zinc-300">
+        <div className="flex items-center gap-1.5 text-xs tabular-nums font-medium text-zinc-700 dark:text-zinc-300">
           <Flame className="w-4 h-4 text-amber-500" />
           <span>{t.cupSize} (Bialetti)</span>
         </div>
-        <span className="text-[11px] font-mono text-zinc-500">
+        <span className="text-xs tabular-nums text-zinc-500">
           {currentSize.cups} {t.cups} (~1:{Math.round(currentSize.waterMl / currentSize.coffeeGrams)})
         </span>
       </div>
 
       {/* Quick Cup size selector chips */}
-      <div className="grid grid-cols-6 gap-1.5">
+      <div className="grid grid-cols-3 @[19rem]:grid-cols-6 gap-1.5">
         {MOKA_POT_SIZES.map((size) => {
           const isSelected = size.cups === selectedCups;
           return (
@@ -60,7 +60,7 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
               onClick={() => onSelectSize(size)}
               aria-label={`${size.cups} ${t.cups}`}
               aria-pressed={isSelected}
-              className={`min-h-11 rounded-xl text-center font-mono text-xs transition-all active:scale-95 cursor-pointer border ${
+              className={`min-h-11 rounded-xl text-center tabular-nums text-xs transition-all active:scale-95 cursor-pointer border ${
                 isSelected ? `${getActiveTabClass()} border-transparent` : inactiveBtn
               }`}
             >
@@ -71,9 +71,9 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
       </div>
 
       {/* Physical Capacity specs box */}
-      <div className={`grid grid-cols-3 gap-2 p-2.5 rounded-xl border text-center font-mono ${specsBoxBg}`}>
+      <div className={`grid grid-cols-3 gap-2 p-2.5 rounded-xl border text-center tabular-nums ${specsBoxBg}`}>
         <div className="flex flex-col items-center">
-          <span className="text-[11px] flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
+          <span className="text-xs flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
             <Coffee className="w-3 h-3 text-amber-500" />
             {t.coffee}
           </span>
@@ -83,18 +83,18 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
         </div>
 
         <div className="flex flex-col items-center border-x border-zinc-200 dark:border-zinc-800/80">
-          <span className="text-[11px] flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
+          <span className="text-xs flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
             <Droplet className="w-3 h-3 text-blue-500" />
             {t.boilerWater}
           </span>
           <span className="text-sm font-bold mt-0.5 text-zinc-900 dark:text-zinc-200">
             {currentSize.waterMl}ml
           </span>
-          <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{lang === 'hu' ? 'szelep alá' : 'below valve'}</span>
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">{lang === 'hu' ? 'szelep alá' : 'below valve'}</span>
         </div>
 
         <div className="flex flex-col items-center">
-          <span className="text-[11px] flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
+          <span className="text-xs flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
             <Flame className="w-3 h-3 text-emerald-500" />
             {t.expectedYield}
           </span>

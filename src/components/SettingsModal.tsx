@@ -32,7 +32,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t.settings} tabIndex={-1} className="outline-none w-full max-w-md bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 shadow-2xl flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-900">
-          <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 font-mono flex items-center gap-2">
+          <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 tabular-nums flex items-center gap-2">
             <SettingsIcon className="w-5 h-5 text-amber-500" />
             <span>{t.settings}</span>
           </h3>
@@ -48,7 +48,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Language Selection */}
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-mono font-medium text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5">
+          <span className="text-xs tabular-nums font-medium text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5">
             <Globe className="w-4 h-4 text-amber-500" />
             Nyelv / Language
           </span>
@@ -56,7 +56,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               type="button"
               onClick={() => onUpdateSettings({ lang: 'hu' })}
-              className={`min-h-11 px-3 rounded-xl font-mono text-xs font-semibold border transition-all cursor-pointer ${
+              className={`min-h-11 px-3 rounded-xl tabular-nums text-xs font-semibold border transition-all cursor-pointer ${
                 settings.lang === 'hu'
                   ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-white'
                   : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -67,7 +67,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               type="button"
               onClick={() => onUpdateSettings({ lang: 'en' })}
-              className={`min-h-11 px-3 rounded-xl font-mono text-xs font-semibold border transition-all cursor-pointer ${
+              className={`min-h-11 px-3 rounded-xl tabular-nums text-xs font-semibold border transition-all cursor-pointer ${
                 settings.lang === 'en'
                   ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-white'
                   : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -80,10 +80,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Display Glow Theme Color */}
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-mono font-medium text-zinc-600 dark:text-zinc-400">
+          <span className="text-xs tabular-nums font-medium text-zinc-600 dark:text-zinc-400">
             {t.theme}
           </span>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-2">
             {colors.map((c) => {
               const isSelected = settings.themeColor === c.id;
               return (
@@ -91,7 +91,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   key={c.id}
                   type="button"
                   onClick={() => onUpdateSettings({ themeColor: c.id })}
-                  className={`py-2 px-1 rounded-xl font-mono text-xs flex flex-col items-center gap-1.5 text-center leading-tight border transition-all cursor-pointer ${
+                  className={`py-2 px-1 rounded-xl tabular-nums text-xs flex flex-col items-center gap-1.5 text-center leading-tight border transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-zinc-100 dark:bg-zinc-900 border-zinc-400 text-zinc-900 dark:text-zinc-100'
                       : 'bg-zinc-100 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -110,7 +110,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 pt-2 border-t border-zinc-200 dark:border-zinc-900 font-mono text-xs">
+        <div className="flex items-center justify-between gap-3 pt-2 border-t border-zinc-200 dark:border-zinc-900 tabular-nums text-xs">
           <label htmlFor="grinder-select" className="text-zinc-600 dark:text-zinc-400">{t.grinder}</label>
           <select
             id="grinder-select"
@@ -125,7 +125,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Audio / Haptic Toggle */}
-        <div className="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-900 font-mono text-xs">
+        <div className="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-900 tabular-nums text-xs">
           <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
             {settings.soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <VolumeX className="w-4 h-4 text-zinc-500" />}
             <span>{t.sound}</span>
@@ -144,7 +144,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Dark Mode Theme Toggle */}
-        <div className="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-900 font-mono text-xs">
+        <div className="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-900 tabular-nums text-xs">
           <div className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300">
             {settings.darkMode ? <Moon className="w-4 h-4 text-purple-600 dark:text-purple-400" /> : <Sun className="w-4 h-4 text-amber-600" />}
             <span>{t.appearance}</span>
@@ -158,7 +158,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-900 font-mono text-xs text-zinc-600 dark:text-zinc-400">
+        <div className="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-900 tabular-nums text-xs text-zinc-600 dark:text-zinc-400">
           <span>{t.about}</span>
           <span className="tabular-nums">CoffeeCalculator · {__APP_VERSION__}</span>
         </div>
@@ -167,7 +167,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="w-full mt-2 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-700 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 font-mono font-bold text-sm shadow-lg transition-all"
+          className="w-full mt-2 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-700 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 tabular-nums font-bold text-sm shadow-lg transition-all"
         >
           {t.done}
         </button>

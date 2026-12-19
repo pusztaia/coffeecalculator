@@ -258,7 +258,7 @@ export default function App() {
 
       <div className="w-full max-w-lg lg:max-w-5xl z-10 flex flex-col gap-3.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-5">
         {/* Top App Header / Scale Brand */}
-        <header className="lg:col-span-2 flex items-center justify-between gap-2 px-1 min-[360px]:px-2 pt-1">
+        <header className="lg:col-span-2 flex flex-wrap items-center justify-between gap-2 px-1 min-[360px]:px-2 pt-1">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -289,7 +289,7 @@ export default function App() {
                 sounds.playKeyClick();
                 setSettings((s) => ({ ...s, darkMode: !s.darkMode }));
               }}
-              className={`min-h-11 min-w-11 justify-center px-2 py-1 rounded-xl border text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`min-h-11 min-w-11 justify-center px-2 py-1 rounded-xl border text-xs tabular-nums font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-800 shadow-sm dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-amber-400 dark:shadow-none'
               }`}
               title={settings.darkMode ? t.themeLight : t.themeDark}
@@ -306,7 +306,7 @@ export default function App() {
                 sounds.playKeyClick();
                 setSettings((s) => ({ ...s, lang: s.lang === 'hu' ? 'en' : 'hu' }));
               }}
-              className={`min-h-11 min-w-11 px-2 py-1 rounded-xl border text-xs font-mono font-bold transition-colors cursor-pointer ${
+              className={`min-h-11 min-w-11 px-2 py-1 rounded-xl border text-xs tabular-nums font-bold transition-colors cursor-pointer ${
                 'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-800 shadow-sm dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-300 dark:shadow-none'
               }`}
               title="Váltás magyar / angol"
@@ -349,9 +349,9 @@ export default function App() {
           </div>
         </header>
 
-        <div className="flex flex-col gap-3.5 min-w-0">
+        <div className="@container flex flex-col gap-3.5 min-w-0">
         {/* Primary Brewer Switcher Tabs: Focused on AeroPress, Moka Pot & Cold Brew */}
-        <div className={`card grid grid-cols-4 gap-1 p-1.5 rounded-3xl border ${
+        <div className={`card @container grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-1 p-1.5 rounded-3xl border ${
           'bg-white border-zinc-200 shadow-sm dark:bg-zinc-950/80 dark:border-zinc-800/80 dark:shadow-none'
         }`}>
           {([
@@ -363,17 +363,17 @@ export default function App() {
               key={brewer.id}
               type="button"
               onClick={() => handleSelectBrewer(brewer)}
-              className={`min-w-0 py-2 px-0.5 min-[360px]:px-1 rounded-xl font-mono text-[11px] min-[360px]:text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
+              className={`min-w-0 py-2 px-0.5 min-[360px]:px-1 rounded-xl tabular-nums text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
                 currentBrewer.id === brewer.id
                   ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm dark:bg-amber-400 dark:text-zinc-950 dark:border-amber-300 dark:shadow-none'
                   : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-900/40'
               }`}
             >
-              <span className="flex items-center gap-1 truncate max-w-full">
-                {Icon && <Icon className="hidden min-[360px]:block w-3 h-3 flex-shrink-0" />}
+              <span className="flex items-center justify-center gap-1 max-w-full break-words">
+                {Icon && <Icon className="hidden @[18rem]:block w-3 h-3 flex-shrink-0" />}
                 <span>{label}</span>
               </span>
-              <span className="text-[10px] font-normal">{tabRatio}</span>
+              <span className="text-xs font-normal">{tabRatio}</span>
             </button>
           ))}
 
@@ -381,24 +381,24 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowBrewerPicker(true)}
-            className={`min-w-0 py-2 px-0.5 min-[360px]:px-1 rounded-xl font-mono text-[11px] min-[360px]:text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
+            className={`min-w-0 py-2 px-0.5 min-[360px]:px-1 rounded-xl tabular-nums text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer border ${
               currentBrewer.id !== 'aeropress' && currentBrewer.id !== 'moka-pot' && currentBrewer.id !== 'cold-brew'
                 ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm dark:bg-amber-400 dark:text-zinc-950 dark:border-amber-300 dark:shadow-none'
                 : 'text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-900/40'
             }`}
           >
-            <span className="flex items-center gap-1 truncate max-w-full">
+            <span className="flex items-center justify-center gap-1 max-w-full break-words">
               {currentBrewer.id !== 'aeropress' && currentBrewer.id !== 'moka-pot' && currentBrewer.id !== 'cold-brew'
                 ? currentBrewer.nameEn.split(' ')[0]
                 : (settings.lang === 'hu' ? 'Többi' : 'More')}
               <ChevronDown className="w-3 h-3 flex-shrink-0" />
             </span>
-            <span className="text-[10px] font-normal">V60, French</span>
+            <span className="text-xs font-normal">V60, French</span>
           </button>
         </div>
 
         {/* Selected Brewer & Recipe Banner Card */}
-        <div className={`card w-full rounded-3xl border p-3.5 flex items-center justify-between gap-3 ${
+        <div className={`card w-full rounded-3xl border p-3.5 flex flex-wrap items-center justify-between gap-3 ${
           'bg-white border-zinc-200 text-zinc-900 dark:bg-zinc-950/70 dark:border-zinc-800/80 dark:text-zinc-100'
         }`}>
           <button
@@ -409,7 +409,7 @@ export default function App() {
               setShowTimer(true);
             }}
             aria-label={settings.lang === 'hu' ? 'Recept lépései' : 'Recipe steps'}
-            className="flex items-center gap-3 min-w-0 text-left cursor-pointer"
+            className="flex flex-1 items-center gap-3 min-w-40 text-left cursor-pointer"
           >
             <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center flex-shrink-0 shadow-inner ${
               'bg-zinc-50 border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800/80'
@@ -420,7 +420,7 @@ export default function App() {
               <h2 className="text-base font-bold leading-tight">
                 {settings.lang === 'hu' ? currentRecipe.nameHu : currentRecipe.nameEn}
               </h2>
-              <p className="text-[11px] truncate mt-1 text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs mt-1 text-zinc-500 dark:text-zinc-400">
                 {currentRecipe.tag && <span className="font-semibold text-amber-700 dark:text-amber-400">{currentRecipe.tag} · </span>}
                 {formatBrewTime(currentRecipe.brewTimeSec)} · {settings.lang === 'hu' ? currentRecipe.creatorHu : currentRecipe.creatorEn}
               </p>
@@ -430,7 +430,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowBrewerPicker(true)}
-            className={`card flex-shrink-0 min-h-11 px-3 rounded-full border text-[11px] font-semibold ${
+            className={`card flex-shrink-0 min-h-11 px-3 rounded-full border text-xs font-semibold ${
               'bg-zinc-100 hover:bg-zinc-200 border-zinc-200 text-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-300 dark:hover:text-white'
             }`}
           >
@@ -470,7 +470,7 @@ export default function App() {
         />
 
         {/* Quick Strength Preset Selector */}
-        <div className="grid grid-cols-4 gap-1.5 font-mono text-xs">
+        <div className="grid grid-cols-2 @[19rem]:grid-cols-4 gap-1.5 tabular-nums text-xs">
           {(['mild', 'balanced', 'strong', 'concentrate'] as const).map((str) => {
             const presetRatio = STRENGTH_RATIOS[ratioKind][str];
             const isSelected = Math.abs(ratio - presetRatio) < 0.25;
@@ -480,16 +480,16 @@ export default function App() {
                 type="button"
                 onClick={() => handleSetStrength(str)}
                 aria-pressed={isSelected}
-                className={`card py-2.5 px-1 rounded-2xl border active:scale-95 transition-all text-center cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
+                className={`card py-2.5 px-0.5 rounded-2xl border active:scale-95 transition-all text-center cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
                   isSelected
                     ? 'bg-amber-50 border-amber-400 text-amber-900 font-bold shadow-sm ring-1 ring-amber-400/50 dark:bg-zinc-900 dark:border-amber-500/80 dark:text-amber-400 dark:shadow-md dark:shadow-amber-500/10 dark:ring-amber-500/40'
                     : 'bg-white border-zinc-200 text-zinc-600 hover:text-zinc-900 shadow-sm hover:border-zinc-300 dark:bg-zinc-950/70 dark:border-zinc-800/80 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:border-zinc-700 dark:shadow-none'
                 }`}
               >
-                <span className={`block text-[10px] uppercase tracking-wider truncate max-w-full ${isSelected ? 'font-bold' : ''}`}>
+                <span className={`block text-xs max-w-full  break-words ${isSelected ? 'font-bold' : ''}`}>
                   {t[str]}
                 </span>
-                <span className="font-semibold text-[11px]">1:{presetRatio}</span>
+                <span className="font-semibold text-xs">1:{presetRatio}</span>
               </button>
             );
           })}
@@ -543,7 +543,7 @@ export default function App() {
         </button>
 
         {/* Footer tip */}
-        <footer className="text-center text-[11px] font-mono py-3 text-zinc-500">
+        <footer className="text-center text-xs tabular-nums py-3 text-zinc-500">
           {currentBrewer.id === 'aeropress'
             ? t.tipAeroPress
             : currentBrewer.id === 'moka-pot'
