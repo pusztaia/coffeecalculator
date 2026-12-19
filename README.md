@@ -265,13 +265,13 @@ After the first visit the app files are cached by a service worker, so it opens 
 
 <img src="docs/screenshots/settings.jpg" alt="Settings" width="260" align="right">
 
-Open the gear icon to change:
+Open the menu (☰, top right) for dark mode, language, sound and Settings. In Settings you can change:
 
 - **Language:** English or Hungarian.
 - **Grinder:** the grinder the guide shows settings for (you can also tap the grinder name in the guide).
 - **Display glow color:** amber, phosphor green or pearl white.
-- **Sound effects:** switch the sounds on or off (the speaker button in the header and in the timer does the same).
-- **Appearance:** light or dark theme, also reachable with the sun and moon button.
+- **Sound effects:** switch the sounds on or off (the menu and the speaker button in the timer do the same).
+- **Appearance:** light or dark theme, also reachable from the menu.
 - **About:** the app version, for example `v1.0.2`.
 
 All settings are stored in your browser (`localStorage`) and restored on the next visit.

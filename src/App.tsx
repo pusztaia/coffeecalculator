@@ -14,7 +14,8 @@ import { BrewerPickerModal } from './components/BrewerPickerModal';
 import { GrinderPickerModal } from './components/GrinderPickerModal';
 import { sounds } from './utils/audio';
 import { dependentValue } from './utils/ratio';
-import { Settings, Play, ChevronDown, Volume2, VolumeX, Flame, Sun, Moon, Snowflake } from 'lucide-react';
+import { Play, ChevronDown, Flame, Snowflake, Menu } from 'lucide-react';
+import { HeaderMenu } from './components/HeaderMenu';
 
 const STRENGTH_RATIOS = {
   'moka-pot': { mild: 10.5, balanced: 9.4, strong: 7, concentrate: 6 },
@@ -89,6 +90,7 @@ export default function App() {
   const [showTimer, setShowTimer] = useState<boolean>(false);
   const [timerViewOnly, setTimerViewOnly] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState<boolean>(false);
+  const [showMenu, setShowMenu] = useState(false);
   const [showBrewerPicker, setShowBrewerPicker] = useState<boolean>(false);
   const [showGrinderPicker, setShowGrinderPicker] = useState<boolean>(false);
 
@@ -223,7 +225,7 @@ export default function App() {
   // Keyboard shortcut listener for desktop users
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || showTimer || showSettings || showBrewerPicker || showGrinderPicker || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.defaultPrevented || showMenu || showTimer || showSettings || showBrewerPicker || showGrinderPicker || e.ctrlKey || e.metaKey || e.altKey) return;
 
       if (e.key >= '0' && e.key <= '9') {
         handleDigit(e.key);
@@ -240,7 +242,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [coffeeInput, waterInput, replaceOnType, activeField, ratio, showTimer, showSettings, showBrewerPicker, showGrinderPicker]);
+  }, [coffeeInput, waterInput, replaceOnType, activeField, ratio, showMenu, showTimer, showSettings, showBrewerPicker, showGrinderPicker]);
 
   const coffeeNum = parseFloat(coffeeInput) || 0;
   const waterNum = parseFloat(waterInput) || 0;
@@ -258,7 +260,7 @@ export default function App() {
 
       <div className="w-full max-w-lg lg:max-w-5xl z-10 flex flex-col gap-3.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-5">
         {/* Top App Header / Scale Brand */}
-        <header className="lg:col-span-2 flex flex-wrap items-center justify-between gap-2 px-1 min-[360px]:px-2 pt-1">
+        <header className="relative z-20 lg:col-span-2 flex flex-wrap items-center justify-between gap-2 px-1 min-[360px]:px-2 pt-1">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -281,71 +283,39 @@ export default function App() {
             </h1>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-shrink-0">
-            {/* Quick Theme Toggle (Light / Dark) */}
+          <div className="relative flex-shrink-0">
             <button
               type="button"
               onClick={() => {
                 sounds.playKeyClick();
-                setSettings((s) => ({ ...s, darkMode: !s.darkMode }));
+                setShowMenu((open) => !open);
               }}
-              className={`min-h-11 min-w-11 justify-center px-2 py-1 rounded-xl border text-xs tabular-nums font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-800 shadow-sm dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-amber-400 dark:shadow-none'
-              }`}
-              title={settings.darkMode ? t.themeLight : t.themeDark}
-              aria-label={settings.darkMode ? t.themeLight : t.themeDark}
+              aria-expanded={showMenu}
+              aria-label={settings.lang === 'hu' ? 'Menü' : 'Menu'}
+              className="min-h-11 min-w-11 flex items-center justify-center rounded-xl border transition-colors cursor-pointer bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-800 shadow-sm dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-200 dark:shadow-none"
             >
-              {settings.darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{settings.darkMode ? (settings.lang === 'hu' ? 'Világos' : 'Light') : (settings.lang === 'hu' ? 'Sötét' : 'Dark')}</span>
+              <Menu className="w-5 h-5" />
             </button>
-
-            {/* Quick Language Toggle */}
-            <button
-              type="button"
-              onClick={() => {
-                sounds.playKeyClick();
-                setSettings((s) => ({ ...s, lang: s.lang === 'hu' ? 'en' : 'hu' }));
-              }}
-              className={`min-h-11 min-w-11 px-2 py-1 rounded-xl border text-xs tabular-nums font-bold transition-colors cursor-pointer ${
-                'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-800 shadow-sm dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-300 dark:shadow-none'
-              }`}
-              title="Váltás magyar / angol"
-            >
-              {settings.lang === 'hu' ? 'HU' : 'EN'}
-            </button>
-
-            {/* Sound Toggle */}
-            <button
-              type="button"
-              onClick={toggleSound}
-              className={`min-h-11 min-w-11 flex items-center justify-center p-1.5 rounded-xl border transition-colors cursor-pointer ${
-                'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-600 hover:text-zinc-900 shadow-sm dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-400 dark:hover:text-white dark:shadow-none'
-              }`}
-              title={settings.soundEnabled ? t.soundOn : t.soundOff}
-              aria-label={settings.soundEnabled ? t.soundOn : t.soundOff}
-            >
-              {settings.soundEnabled ? (
-                <Volume2 className="w-4 h-4 text-emerald-500" />
-              ) : (
-                <VolumeX className="w-4 h-4 text-zinc-400" />
-              )}
-            </button>
-
-            {/* Settings Button */}
-            <button
-              type="button"
-              onClick={() => {
-                sounds.playKeyClick();
-                setShowSettings(true);
-              }}
-              className={`min-h-11 min-w-11 flex items-center justify-center p-1.5 rounded-xl border transition-colors cursor-pointer ${
-                'bg-white hover:bg-zinc-50 border-zinc-300 text-zinc-600 hover:text-zinc-900 shadow-sm dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-400 dark:hover:text-white dark:shadow-none'
-              }`}
-              title={t.settings}
-              aria-label={t.settings}
-            >
-              <Settings className="w-4 h-4" />
-            </button>
+            {showMenu && (
+              <HeaderMenu
+                settings={settings}
+                onToggleDark={() => {
+                  sounds.playKeyClick();
+                  setSettings((s) => ({ ...s, darkMode: !s.darkMode }));
+                }}
+                onToggleLang={() => {
+                  sounds.playKeyClick();
+                  setSettings((s) => ({ ...s, lang: s.lang === 'hu' ? 'en' : 'hu' }));
+                }}
+                onToggleSound={toggleSound}
+                onOpenSettings={() => {
+                  sounds.playKeyClick();
+                  setShowMenu(false);
+                  setShowSettings(true);
+                }}
+                onClose={() => setShowMenu(false)}
+              />
+            )}
           </div>
         </header>
 

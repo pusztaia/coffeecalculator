@@ -2,7 +2,16 @@ import React from 'react';
 import { MOKA_POT_SIZES } from '../data/brewers';
 import type { MokaPotSize, ThemeColor } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
-import { Flame, Droplet, Coffee, Bean } from 'lucide-react';
+import { Flame, Droplet, Coffee } from 'lucide-react';
+
+const CoffeeBean = ({ className }: { className: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={className} aria-hidden="true">
+    <g transform="rotate(40 12 12)">
+      <ellipse cx="12" cy="12" rx="7" ry="10" />
+      <path d="M12 2c-3 3.5-3 6.5 0 10s3 6.5 0 10" />
+    </g>
+  </svg>
+);
 
 interface MokaPotCupSelectorProps {
   selectedCups: number;
@@ -74,7 +83,7 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
       <div className={`grid grid-cols-3 gap-2 p-2.5 rounded-xl border text-center tabular-nums ${specsBoxBg}`}>
         <div className="flex flex-col items-center">
           <span className="text-xs flex flex-col items-center gap-1 text-zinc-500 dark:text-zinc-400">
-            <Bean className="w-5 h-5 text-amber-500" />
+            <CoffeeBean className="w-5 h-5 text-amber-500" />
             {t.coffee}
           </span>
           <span className="text-sm font-bold mt-0.5 text-zinc-900 dark:text-zinc-200">
