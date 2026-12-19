@@ -261,7 +261,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={lang === 'hu' ? recipe.nameHu : recipe.nameEn} tabIndex={-1} className="outline-none w-full max-w-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col gap-3 relative max-h-[92vh] overflow-y-auto">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-900">
-          <div>
+          <div className="flex-1 min-w-40">
             <span className="text-xs tabular-nums tracking-widest text-zinc-500 uppercase block">
               {lang === 'hu' ? recipe.creatorHu : recipe.creatorEn}
             </span>

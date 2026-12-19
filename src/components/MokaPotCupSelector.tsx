@@ -2,7 +2,7 @@ import React from 'react';
 import { MOKA_POT_SIZES } from '../data/brewers';
 import type { MokaPotSize, ThemeColor } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
-import { Flame, Droplet, Coffee } from 'lucide-react';
+import { Flame, Droplet, Coffee, Bean } from 'lucide-react';
 
 interface MokaPotCupSelectorProps {
   selectedCups: number;
@@ -73,8 +73,8 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
       {/* Physical Capacity specs box */}
       <div className={`grid grid-cols-3 gap-2 p-2.5 rounded-xl border text-center tabular-nums ${specsBoxBg}`}>
         <div className="flex flex-col items-center">
-          <span className="text-xs flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
-            <Coffee className="w-3 h-3 text-amber-500" />
+          <span className="text-xs flex flex-col items-center gap-1 text-zinc-500 dark:text-zinc-400">
+            <Bean className="w-5 h-5 text-amber-500" />
             {t.coffee}
           </span>
           <span className="text-sm font-bold mt-0.5 text-zinc-900 dark:text-zinc-200">
@@ -83,8 +83,8 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
         </div>
 
         <div className="flex flex-col items-center border-x border-zinc-200 dark:border-zinc-800/80">
-          <span className="text-xs flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
-            <Droplet className="w-3 h-3 text-blue-500" />
+          <span className="text-xs flex flex-col items-center gap-1 text-zinc-500 dark:text-zinc-400">
+            <Droplet className="w-5 h-5 text-blue-500" />
             {t.boilerWater}
           </span>
           <span className="text-sm font-bold mt-0.5 text-zinc-900 dark:text-zinc-200">
@@ -94,8 +94,8 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
         </div>
 
         <div className="flex flex-col items-center">
-          <span className="text-xs flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
-            <Flame className="w-3 h-3 text-emerald-500" />
+          <span className="text-xs flex flex-col items-center gap-1 text-zinc-500 dark:text-zinc-400">
+            <Coffee className="w-5 h-5 text-emerald-500" />
             {t.expectedYield}
           </span>
           <span className="text-sm font-bold mt-0.5 text-zinc-900 dark:text-zinc-200">
