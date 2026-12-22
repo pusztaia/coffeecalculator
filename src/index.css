@@ -130,12 +130,40 @@ button {
   }
 }
 
-.rotate-lock {
-  display: none;
-}
-
 @media (orientation: landscape) and (max-height: 500px) {
-  .rotate-lock {
-    display: flex;
+  html[data-angle='90'] #root,
+  html[data-angle='270'] #root {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vh;
+    height: 100vw;
+    overflow: hidden;
+    transform-origin: 0 0;
+  }
+
+  html[data-angle='90'] #root {
+    transform: translateY(100vh) rotate(-90deg);
+  }
+
+  html[data-angle='270'] #root {
+    transform: translateX(100vw) rotate(90deg);
+  }
+
+  html[data-angle='90'] [role='dialog'],
+  html[data-angle='270'] [role='dialog'] {
+    max-height: 92vw !important;
+  }
+
+  html[data-angle='90'] .max-h-\[52vh\],
+  html[data-angle='270'] .max-h-\[52vh\] {
+    max-height: 52vw !important;
+  }
+
+  html[data-angle='90'] .app-shell,
+  html[data-angle='270'] .app-shell {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
   }
 }

@@ -9,6 +9,14 @@ if ('serviceWorker' in navigator) {
   })
 }
 
+const syncAngle = () => {
+  const angle = screen.orientation?.angle ?? (window as { orientation?: number }).orientation ?? 0
+  document.documentElement.dataset.angle = String(((angle % 360) + 360) % 360)
+}
+syncAngle()
+screen.orientation?.addEventListener('change', syncAngle)
+window.addEventListener('orientationchange', syncAngle)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
