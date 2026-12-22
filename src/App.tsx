@@ -251,6 +251,10 @@ export default function App() {
     <div className={`min-h-screen w-full flex flex-col items-center justify-start p-3 sm:p-5 selection:bg-amber-500 selection:text-black font-sans antialiased transition-colors duration-200 ${
       'bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100'
     }`}>
+      <div role="alert" className="rotate-lock fixed inset-0 z-[100] items-center justify-center p-6 text-center text-lg font-bold bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+        {t.rotateHint}
+      </div>
+
       <div
         aria-hidden="true"
         className={`aurora fixed inset-0 pointer-events-none z-0 ${

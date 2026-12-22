@@ -129,3 +129,13 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+.rotate-lock {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .rotate-lock {
+    display: flex;
+  }
+}
