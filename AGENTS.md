@@ -4,6 +4,7 @@
 - Dev: `npm run dev` (Vite, http://localhost:5173)
 - Build: `npm run build` (`tsc -b && vite build`) — typecheck runs first; fix TS errors before Vite.
 - Lint: `npm run lint` (oxlint). Test: `npm test` (plain `node` + `assert`, needs Node 22.18+).
+- UI check: `npm run audit` builds, then checks 8 phone/tablet sizes x 7 screens x light/dark in headless Chrome (set `CHROME` if not at the default Windows path). It prints only findings (one `OK` line when clean), ~90 s. Options: `--dark false`, `--lang en`, `--shots <dir>` (screenshots, read only the ones a finding points to), `--max <n>`.
 
 ## Structure
 - Single Vite app; entry `src/main.tsx` → `src/App.tsx`.

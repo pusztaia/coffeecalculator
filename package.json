@@ -1,14 +1,15 @@
 {
   "name": "coffeecalculator",
   "private": true,
-  "version": "1.0.22",
+  "version": "1.0.23",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "node scripts/scaleGrams.test.ts && node scripts/scale.test.ts && node scripts/grinders.test.ts && node scripts/timerState.test.ts && node scripts/ratio.test.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "audit": "npm run build && node scripts/ui-audit.mjs"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
