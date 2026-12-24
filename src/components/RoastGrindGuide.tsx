@@ -66,7 +66,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
     }
   };
 
-  const cardBg = 'bg-white border-zinc-200 text-zinc-900 shadow-sm dark:bg-zinc-950/70 dark:border-zinc-800/80 dark:text-zinc-100 dark:shadow-none';
+  const cardBg = 'text-zinc-900 dark:text-zinc-100';
   const subCardBg = 'bg-zinc-50 border-zinc-200 dark:bg-zinc-900/60 dark:border-zinc-800/70';
   const inactiveBtn = 'bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200 dark:bg-zinc-900/80 dark:text-zinc-400 dark:hover:text-zinc-200 dark:border-zinc-800';
 
@@ -79,7 +79,7 @@ export const RoastGrindGuide: React.FC<RoastGrindGuideProps> = ({
   };
 
   return (
-    <div className={`card @container w-full rounded-3xl border p-3.5 flex flex-col gap-3.5 tabular-nums text-xs transition-colors duration-200 ${cardBg}`}>
+    <div className={`@container w-full px-1 flex flex-col gap-3.5 tabular-nums text-xs transition-colors duration-200 ${cardBg}`}>
       {/* 1. Roast Level selection & recommended water temperature */}
       <div>
         <div className="flex items-center justify-between mb-2">

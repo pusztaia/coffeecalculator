@@ -78,7 +78,8 @@ const check = `
     if (r.top < -1 || r.bottom > innerHeight + 1 || r.left < -1 || r.right > innerWidth + 1) res.cut.push('dialog off screen');
     if (d.scrollHeight > d.clientHeight + 1 && !['auto','scroll'].includes(oy) && d.getAttribute('aria-label') !== 'Menu') res.cut.push('dialog not scrollable');
   }
-  for (const el of scope.querySelectorAll('button, span, p, summary')) { const box = el.parentElement.closest('.card, .hero, [role=dialog]'); const r = el.getBoundingClientRect(); if (box && r.width > 1 && !el.closest('.sr-only') && (r.right > box.getBoundingClientRect().right + 1 || (el.clientWidth && el.scrollWidth > el.clientWidth + 1))) res.spill.push(name(el)); }
+  const turned = getComputedStyle(document.getElementById('root')).transform !== 'none';
+  for (const el of scope.querySelectorAll('button, span, p, summary')) { const box = el.parentElement.closest('.card, .hero, [role=dialog]'); const r = el.getBoundingClientRect(); if (box && r.width > 1 && !el.closest('.sr-only') && ((!turned && r.right > box.getBoundingClientRect().right + 1) || (el.clientWidth && el.scrollWidth > el.clientWidth + 1))) res.spill.push(name(el)); }
   return res;
 `;
 
@@ -86,12 +87,13 @@ const waitFor = async (expr) => { for (let i = 0; i < 60; i++) { if (await run(`
 const click = async (expr) => { if (!(await waitFor(expr))) throw new Error('missing: ' + expr.slice(0, 60)); await run(`(${expr}).click()`); await sleep(250); };
 const btn = (t) => `[...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') ?? '').includes('${t}') || b.textContent.includes('${t}'))`;
 const menuBtn = `document.querySelector('header [aria-expanded]')`;
-const tab = (i) => `document.querySelectorAll('.card.grid button')[${i}]`;
+const tab = (i) => `document.querySelectorAll('[data-tabs] button')[${i}]`;
 const states = [
   ['main', async () => {}],
   ['menu', () => click(menuBtn)],
+  ['keypad', () => click(`document.querySelector('.hero [aria-pressed=true]')`)],
   ['settings', async () => { await click(menuBtn); await click(`[...document.querySelectorAll('[role=dialog] button')].at(-1)`); }],
-  ['timer', () => click(`document.querySelector('.hero button.cta')`)],
+  ['timer', () => click(`document.querySelector('[data-start]')`)],
   ['grinder', () => click(btn('Timemore'))],
   ['picker', () => click(tab(3))],
   ['moka', () => click(tab(1))],
@@ -110,7 +112,7 @@ for (const dark of modes) for (const [width, height] of SIZES) {
   await run(`await document.fonts.ready`);
   for (const [state, open] of states) {
     if (state !== 'main' && await run(`return !!document.querySelector('[role=dialog]')`)) {
-      await run(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+      await run(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))`);
       await sleep(250);
       if (await run(`return !!document.querySelector('[role=dialog]')`)) { await send('Page.reload'); await waitFor(`document.querySelector('.hero')`); }
     }

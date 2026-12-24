@@ -22,6 +22,6 @@
 
 ## Gotchas
 - `oxlint` config is `.oxlintrc.json` (not `.eslintrc`).
-- Only `scaleGrams`, the ratio math, the timer restore, the scale packet parser and the grinder tables have tests; verify everything else manually in browser.
+- Only `scaleGrams`, the ratio math, the timer restore, the scale packet parser, the grinder tables, the dose ruler and the saved last setup have tests; verify everything else manually in browser.
 - Grinders live in `src/data/grinders.ts`: settings are stored as total clicks from zero, 1Zpresso dials are converted from `rotation.number.tick`. To add a grinder, add one `build(...)` line with its 13 method ranges.
 - BOOKOO scale (`src/utils/scale.ts`) uses Web Bluetooth: no iOS Safari, use Bluefy there. The button is hidden where unsupported.

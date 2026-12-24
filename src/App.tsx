@@ -4,7 +4,8 @@ import { getGrinder } from './data/grinders';
 import type { Brewer, Recipe, DisplayField, AppSettings, RoastLevel, MokaPotSize, Strength } from './types/coffee';
 import { TRANSLATIONS } from './data/translations';
 import { DigitalDisplay } from './components/DigitalDisplay';
-import { Keypad } from './components/Keypad';
+import { KeypadSheet } from './components/KeypadSheet';
+import { parseLastSetup, isEvening } from './utils/lastSetup';
 import { BrewerArtwork } from './components/BrewerArtwork';
 import { MokaPotCupSelector } from './components/MokaPotCupSelector';
 import { RoastGrindGuide } from './components/RoastGrindGuide';
@@ -38,6 +39,29 @@ const refreshApp = async () => {
   location.reload();
 };
 
+const AURORA: Record<string, string> = {
+  aeropress: 'text-amber-500',
+  'aeropress-inverted': 'text-amber-500',
+  'moka-pot': 'text-orange-600',
+  v60: 'text-rose-400',
+  'french-press': 'text-emerald-600',
+  'cold-brew': 'text-sky-500',
+};
+
+const loadLastSetup = () => {
+  let saved = null;
+  try {
+    saved = parseLastSetup(localStorage.getItem('coffeecalc-last'));
+  } catch {
+    // storage blocked
+  }
+  const brewer = BREWERS.find((b) => b.id === saved?.brewer) ?? BREWERS[0];
+  const recipe = brewer.recipes.find((r) => r.id === saved?.recipe);
+  if (saved && recipe) return { brewer, recipe, coffee: saved.coffee, water: saved.water, ratio: saved.ratio, cups: saved.cups };
+  const first = BREWERS[0].recipes[0];
+  return { brewer: BREWERS[0], recipe: first, coffee: String(first.defaultCoffee), water: String(first.defaultWater), ratio: first.defaultRatio, cups: 3 };
+};
+
 const MOKA_BREWER = BREWERS.find((b) => b.id === 'moka-pot')!;
 const COLD_BREW_BREWER = BREWERS.find((b) => b.id === 'cold-brew')!;
 
@@ -69,19 +93,20 @@ export default function App() {
   };
 
   // Current Brewer and Recipe (Default to AeroPress or Moka Pot)
-  const [currentBrewer, setCurrentBrewer] = useState<Brewer>(BREWERS[0]); // AeroPress
-  const [currentRecipe, setCurrentRecipe] = useState<Recipe>(BREWERS[0].recipes[0]);
+  const [last] = useState(loadLastSetup);
+  const [currentBrewer, setCurrentBrewer] = useState<Brewer>(last.brewer);
+  const [currentRecipe, setCurrentRecipe] = useState<Recipe>(last.recipe);
 
   // Scale Inputs & State
-  const [ratio, setRatio] = useState<number>(BREWERS[0].recipes[0].defaultRatio);
+  const [ratio, setRatio] = useState<number>(last.ratio);
   const [activeField, setActiveField] = useState<DisplayField>('coffee');
-  const [coffeeInput, setCoffeeInput] = useState<string>(String(BREWERS[0].recipes[0].defaultCoffee));
-  const [waterInput, setWaterInput] = useState<string>(String(BREWERS[0].recipes[0].defaultWater));
+  const [coffeeInput, setCoffeeInput] = useState<string>(last.coffee);
+  const [waterInput, setWaterInput] = useState<string>(last.water);
 
   const [replaceOnType, setReplaceOnType] = useState(true);
 
   // Moka Pot specific cup size
-  const [mokaCupSize, setMokaCupSize] = useState<number>(3); // 3-cup default
+  const [mokaCupSize, setMokaCupSize] = useState<number>(last.cups);
 
   // Roast & Grind
   const [roastLevel, setRoastLevel] = useState<RoastLevel>('medium');
@@ -93,6 +118,18 @@ export default function App() {
   const [showMenu, setShowMenu] = useState(false);
   const [showBrewerPicker, setShowBrewerPicker] = useState<boolean>(false);
   const [showGrinderPicker, setShowGrinderPicker] = useState<boolean>(false);
+
+  const [showKeypad, setShowKeypad] = useState(false);
+  const [hideEveningTip, setHideEveningTip] = useState(false);
+  const [evening] = useState(() => isEvening(new Date().getHours()));
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('coffeecalc-last', JSON.stringify({ brewer: currentBrewer.id, recipe: currentRecipe.id, coffee: coffeeInput, water: waterInput, ratio, cups: mokaCupSize }));
+    } catch {
+      // storage blocked
+    }
+  }, [currentBrewer, currentRecipe, coffeeInput, waterInput, ratio, mokaCupSize]);
 
   const t = TRANSLATIONS[settings.lang];
 
@@ -180,6 +217,14 @@ export default function App() {
     }
   };
 
+  const handleScrub = (value: number) => {
+    const next = String(value);
+    setReplaceOnType(true);
+    if (activeField === 'coffee') setCoffeeInput(next);
+    else setWaterInput(next);
+    computeDependent(activeField, next, ratio);
+  };
+
   // Switch Brewer & Recipe
   const handleSelectBrewer = (brewer: Brewer, recipe?: Recipe) => {
     setReplaceOnType(true);
@@ -248,19 +293,18 @@ export default function App() {
   const waterNum = parseFloat(waterInput) || 0;
 
   return (
-    <div className={`app-shell min-h-screen w-full flex flex-col items-center justify-start p-3 sm:p-5 selection:bg-amber-500 selection:text-black font-sans antialiased transition-colors duration-200 ${
+    <div className={`app-shell min-h-screen w-full flex flex-col items-center justify-start p-3 sm:p-5 pb-28 sm:pb-28 selection:bg-amber-500 selection:text-black font-sans antialiased transition-colors duration-200 ${
       'bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100'
     }`}>
       <div
         aria-hidden="true"
-        className={`aurora fixed inset-0 pointer-events-none z-0 ${
-          settings.themeColor === 'amber' ? 'text-amber-500' : settings.themeColor === 'emerald' ? 'text-emerald-500' : 'text-zinc-400'
-        }`}
+        className={`aurora fixed inset-0 pointer-events-none z-0 transition-colors duration-500 ${AURORA[currentBrewer.id]}`}
       />
 
-      <div className="w-full max-w-lg lg:max-w-5xl z-10 flex flex-col gap-3.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-5">
+      <div className="@container w-full max-w-lg md:max-w-5xl z-10">
+      <div className="flex flex-col gap-3.5 @3xl:grid @3xl:grid-cols-2 @3xl:items-start @3xl:gap-x-5">
         {/* Top App Header / Scale Brand */}
-        <header className="relative z-20 lg:col-span-2 flex flex-wrap items-center justify-between gap-2 px-1 min-[360px]:px-2 pt-1">
+        <header className="relative z-40 @3xl:col-span-2 flex flex-wrap items-center justify-between gap-2 px-1 min-[360px]:px-2 pt-1">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -321,9 +365,7 @@ export default function App() {
 
         <div className="@container flex flex-col gap-3.5 min-w-0">
         {/* Primary Brewer Switcher Tabs: Focused on AeroPress, Moka Pot & Cold Brew */}
-        <div className={`card @container grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-1 p-1.5 rounded-3xl border ${
-          'bg-white border-zinc-200 shadow-sm dark:bg-zinc-950/80 dark:border-zinc-800/80 dark:shadow-none'
-        }`}>
+        <div data-tabs className="@container grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-1 p-1 rounded-2xl bg-zinc-500/10">
           {([
             { brewer: BREWERS[0], label: 'AeroPress', icon: null, ratio: `1:${BREWERS[0].recipes[0].defaultRatio}` },
             { brewer: MOKA_BREWER, label: settings.lang === 'hu' ? 'Kotyogós' : 'Moka', icon: Flame, ratio: '1:9.4' },
@@ -367,47 +409,6 @@ export default function App() {
           </button>
         </div>
 
-        {/* Selected Brewer & Recipe Banner Card */}
-        <div className={`card w-full rounded-3xl border p-3.5 flex flex-wrap items-center justify-between gap-3 ${
-          'bg-white border-zinc-200 text-zinc-900 dark:bg-zinc-950/70 dark:border-zinc-800/80 dark:text-zinc-100'
-        }`}>
-          <button
-            type="button"
-            onClick={() => {
-              sounds.playKeyClick();
-              setTimerViewOnly(true);
-              setShowTimer(true);
-            }}
-            aria-label={settings.lang === 'hu' ? 'Recept lépései' : 'Recipe steps'}
-            className="flex flex-1 items-center gap-3 min-w-40 text-left cursor-pointer"
-          >
-            <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center flex-shrink-0 shadow-inner ${
-              'bg-zinc-50 border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800/80'
-            }`}>
-              <BrewerArtwork brewerId={currentBrewer.id} themeColor={settings.themeColor} size={46} />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-base font-bold leading-tight">
-                {settings.lang === 'hu' ? currentRecipe.nameHu : currentRecipe.nameEn}
-              </h2>
-              <p className="text-xs mt-1 text-zinc-500 dark:text-zinc-400">
-                {currentRecipe.tag && <span className="font-semibold text-amber-700 dark:text-amber-400">{currentRecipe.tag} · </span>}
-                {formatBrewTime(currentRecipe.brewTimeSec)} · {settings.lang === 'hu' ? currentRecipe.creatorHu : currentRecipe.creatorEn}
-              </p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowBrewerPicker(true)}
-            className={`card flex-shrink-0 min-h-11 px-3 rounded-full border text-xs font-semibold ${
-              'bg-zinc-100 hover:bg-zinc-200 border-zinc-200 text-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-300 dark:hover:text-white'
-            }`}
-          >
-            {t.recipe} ▾
-          </button>
-        </div>
-
         {/* Special Moka Pot Cup Size & Physical Capacity Picker */}
         {currentBrewer.id === 'moka-pot' && (
           <MokaPotCupSelector
@@ -429,18 +430,21 @@ export default function App() {
             setReplaceOnType(true);
             setActiveField(field);
           }}
-          onSwap={handleSwap}
-          onStart={() => {
+          onOpenKeypad={() => {
             sounds.playKeyClick();
-            setTimerViewOnly(false);
-            setShowTimer(true);
+            setShowKeypad(true);
           }}
+          onNudgeRatio={(delta) => {
+            sounds.playKeyClick();
+            handleNudgeRatio(delta);
+          }}
+          onScrub={handleScrub}
           themeColor={settings.themeColor}
           lang={settings.lang}
         />
 
         {/* Quick Strength Preset Selector */}
-        <div className="grid grid-cols-2 @[19rem]:grid-cols-4 gap-1.5 tabular-nums text-xs">
+        <div className="grid grid-cols-2 @[19rem]:grid-cols-4 gap-1 p-1 rounded-2xl bg-zinc-500/10 tabular-nums text-xs">
           {(['mild', 'balanced', 'strong', 'concentrate'] as const).map((str) => {
             const presetRatio = STRENGTH_RATIOS[ratioKind][str];
             const isSelected = Math.abs(ratio - presetRatio) < 0.25;
@@ -450,10 +454,10 @@ export default function App() {
                 type="button"
                 onClick={() => handleSetStrength(str)}
                 aria-pressed={isSelected}
-                className={`card py-2.5 px-0.5 rounded-2xl border active:scale-95 transition-all text-center cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
+                className={`min-h-11 py-1.5 px-0.5 rounded-xl active:scale-95 transition-all text-center cursor-pointer ${
                   isSelected
-                    ? 'bg-amber-50 border-amber-400 text-amber-900 font-bold shadow-sm ring-1 ring-amber-400/50 dark:bg-zinc-900 dark:border-amber-500/80 dark:text-amber-400 dark:shadow-md dark:shadow-amber-500/10 dark:ring-amber-500/40'
-                    : 'bg-white border-zinc-200 text-zinc-600 hover:text-zinc-900 shadow-sm hover:border-zinc-300 dark:bg-zinc-950/70 dark:border-zinc-800/80 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:border-zinc-700 dark:shadow-none'
+                    ? 'bg-white text-amber-900 font-bold shadow-sm dark:bg-zinc-800 dark:text-amber-400'
+                    : 'text-zinc-700 dark:text-zinc-300'
                 }`}
               >
                 <span className={`block text-xs max-w-full  break-words ${isSelected ? 'font-bold' : ''}`}>
@@ -465,22 +469,57 @@ export default function App() {
           })}
         </div>
 
-        {/* Tactile Keypad */}
-        <Keypad
-          onDigit={handleDigit}
-          onDecimal={handleDecimal}
-          onBackspace={handleBackspace}
-          onClear={handleClear}
-          onSwap={handleSwap}
-          onNudgeRatio={handleNudgeRatio}
-          themeColor={settings.themeColor}
-          ratio={ratio}
-          lang={settings.lang}
-        />
+        {/* Selected recipe */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playKeyClick();
+              setTimerViewOnly(true);
+              setShowTimer(true);
+            }}
+            aria-label={settings.lang === 'hu' ? 'Recept lépései' : 'Recipe steps'}
+            className="flex flex-1 items-center gap-3 min-w-40 text-left cursor-pointer"
+          >
+            <BrewerArtwork brewerId={currentBrewer.id} themeColor={settings.themeColor} size={46} />
+            <span className="min-w-0 block">
+              <span role="heading" aria-level={2} className="block text-base font-bold leading-tight">
+                {settings.lang === 'hu' ? currentRecipe.nameHu : currentRecipe.nameEn}
+              </span>
+              <span className="block text-xs mt-1 text-zinc-500 dark:text-zinc-400">
+                {currentRecipe.tag && <span className="font-semibold text-amber-800 dark:text-amber-400">{currentRecipe.tag} · </span>}
+                {formatBrewTime(currentRecipe.brewTimeSec)} · {settings.lang === 'hu' ? currentRecipe.creatorHu : currentRecipe.creatorEn}
+              </span>
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowBrewerPicker(true)}
+            className="flex-shrink-0 min-h-11 px-3 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-800 dark:text-zinc-200 cursor-pointer"
+          >
+            {t.recipe} ▾
+          </button>
+        </div>
+
+        {!hideEveningTip && currentBrewer.id !== 'cold-brew' && evening && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleSelectBrewer(COLD_BREW_BREWER)}
+              className="flex-1 flex items-center gap-2 min-h-11 px-3 rounded-2xl text-left text-xs font-semibold bg-sky-500/15 text-sky-900 dark:text-sky-200 cursor-pointer"
+            >
+              <Snowflake className="w-4 h-4 flex-shrink-0" />
+              {settings.lang === 'hu' ? 'Este van: indíts hideg főzést holnapra?' : 'Evening: start a cold brew for tomorrow?'}
+            </button>
+            <button type="button" onClick={() => setHideEveningTip(true)} aria-label={t.close} className="min-h-11 min-w-11 rounded-full bg-zinc-500/10 cursor-pointer">
+              ✕
+            </button>
+          </div>
+        )}
 
         </div>
 
-        <div className="flex flex-col gap-3.5 min-w-0">
+        <div className="@container flex flex-col gap-3.5 min-w-0">
         {/* Roast Level & Grind Size Helper Guide (with Timemore C2 support!) */}
         <RoastGrindGuide
           roastLevel={roastLevel}
@@ -495,23 +534,6 @@ export default function App() {
           lang={settings.lang}
         />
 
-        {/* Interactive Step-by-Step Brew Timer Trigger */}
-        <button
-          type="button"
-          disabled={coffeeNum <= 0}
-          onClick={() => {
-            sounds.playKeyClick();
-            setTimerViewOnly(false);
-            setShowTimer(true);
-          }}
-          className="cta disabled:opacity-40 w-full min-h-14 px-5 rounded-full font-bold text-sm sm:text-base tracking-wide active:scale-[0.98] transition-transform flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <Play className="w-5 h-5 fill-current" />
-          <span>
-            {t.startTimer} ({formatBrewTime(currentRecipe.brewTimeSec)})
-          </span>
-        </button>
-
         {/* Footer tip */}
         <footer className="text-center text-xs tabular-nums py-3 text-zinc-500">
           {currentBrewer.id === 'aeropress'
@@ -524,6 +546,44 @@ export default function App() {
         </footer>
         </div>
       </div>
+      </div>
+
+      {/* Single start action, in thumb reach */}
+      <div className="fixed inset-x-0 z-30 px-3 pointer-events-none bottom-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="glass pointer-events-auto max-w-lg mx-auto p-1.5 rounded-full border">
+          <button
+            type="button"
+            data-start
+            disabled={coffeeNum <= 0}
+            onClick={() => {
+              sounds.playKeyClick();
+              setTimerViewOnly(false);
+              setShowTimer(true);
+            }}
+            className="cta disabled:opacity-40 w-full min-h-14 px-5 rounded-full font-bold text-base tracking-wide active:scale-[0.98] transition-transform flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Play className="w-5 h-5 fill-current" />
+            <span>
+              {settings.lang === 'hu' ? 'Indítás' : 'Start'} · {formatBrewTime(currentRecipe.brewTimeSec)}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {showKeypad && (
+        <KeypadSheet
+          field={activeField === 'coffee' ? t.coffee : t.water}
+          value={activeField === 'coffee' ? coffeeInput : waterInput}
+          onClose={() => setShowKeypad(false)}
+          onDigit={handleDigit}
+          onDecimal={handleDecimal}
+          onBackspace={handleBackspace}
+          onClear={handleClear}
+          onSwap={handleSwap}
+          themeColor={settings.themeColor}
+          lang={settings.lang}
+        />
+      )}
 
       {/* MODALS */}
       {showTimer && (

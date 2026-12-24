@@ -1,8 +1,7 @@
 import React from 'react';
-import { Delete, RotateCcw, ArrowLeftRight, Plus, Minus } from 'lucide-react';
+import { Delete, RotateCcw, ArrowLeftRight } from 'lucide-react';
 import type { ThemeColor } from '../types/coffee';
 import { sounds } from '../utils/audio';
-import { TRANSLATIONS } from '../data/translations';
 
 interface KeypadProps {
   onDigit: (digit: string) => void;
@@ -10,9 +9,7 @@ interface KeypadProps {
   onBackspace: () => void;
   onClear: () => void;
   onSwap: () => void;
-  onNudgeRatio: (delta: number) => void;
   themeColor: ThemeColor;
-  ratio: number;
   lang: 'hu' | 'en';
 }
 
@@ -22,9 +19,7 @@ export const Keypad: React.FC<KeypadProps> = ({
   onBackspace,
   onClear,
   onSwap,
-  onNudgeRatio,
   themeColor,
-  ratio,
   lang,
 }) => {
   const tr = (hu: string, en: string) => (lang === 'hu' ? hu : en);
@@ -54,41 +49,8 @@ export const Keypad: React.FC<KeypadProps> = ({
   // Function / utility key styling
   const funcKeyClass = 'card h-14 sm:h-16 w-full rounded-2xl bg-zinc-100/90 hover:bg-zinc-200/80 border border-zinc-200 text-zinc-600 hover:text-zinc-900 tabular-nums text-lg font-medium shadow-sm active:scale-95 transition-all flex items-center justify-center select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none dark:bg-zinc-950/80 dark:hover:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 dark:shadow-none';
 
-  const nudgeBarClass = 'bg-white border-zinc-200 text-zinc-600 shadow-sm dark:bg-zinc-950/70 dark:border-zinc-800/70 dark:text-zinc-400 dark:shadow-none';
-
-  const nudgeBtnClass = 'bg-zinc-100 hover:bg-zinc-200 border-zinc-200 text-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-zinc-800 dark:text-zinc-300';
-
   return (
-    <div className="w-full max-w-md lg:max-w-none mx-auto flex flex-col gap-2.5">
-      {/* Ratio quick-nudge bar right above keypad */}
-      <div className={`card flex items-center justify-between px-1.5 py-1 rounded-2xl border text-xs tabular-nums ${nudgeBarClass}`}>
-        <span className="pl-2 text-xs">
-          <span className="uppercase">{TRANSLATIONS[lang].ratio}</span> 1:<span className="font-bold text-zinc-900 dark:text-zinc-100">{ratio.toFixed(1)}</span>
-        </span>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => handleKey(() => onNudgeRatio(-0.5))}
-            className={`flex items-center justify-center gap-0.5 min-h-11 min-w-16 rounded-lg border active:scale-95 transition-all ${nudgeBtnClass}`}
-            title={tr('Arány csökkentése (erősebb)', 'Nudge ratio down (stronger)')}
-            aria-label={tr('Arány csökkentése (erősebb)', 'Nudge ratio down (stronger)')}
-          >
-            <Minus className="w-3.5 h-3.5" />
-            <span>0.5</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleKey(() => onNudgeRatio(0.5))}
-            className={`flex items-center justify-center gap-0.5 min-h-11 min-w-16 rounded-lg border active:scale-95 transition-all ${nudgeBtnClass}`}
-            title={tr('Arány növelése (lágyabb)', 'Nudge ratio up (milder)')}
-            aria-label={tr('Arány növelése (lágyabb)', 'Nudge ratio up (milder)')}
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>0.5</span>
-          </button>
-        </div>
-      </div>
-
+    <div className="w-full">
       {/* Main numpad grid (4 rows x 3 columns + side/top utilities) */}
       <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
         {/* Row 1 */}

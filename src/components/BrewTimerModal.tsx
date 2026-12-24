@@ -257,8 +257,15 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={lang === 'hu' ? recipe.nameHu : recipe.nameEn} tabIndex={-1} className="outline-none w-full max-w-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col gap-3 relative max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex justify-center bg-white dark:bg-zinc-950">
+      {isActiveTimer && elapsedSec > 0 && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 bg-sky-500/15 border-t-2 border-sky-500/40 transition-[height] duration-1000 ease-linear pointer-events-none"
+          style={{ height: `${totalBrewSec > 0 ? Math.min(100, (elapsedSec / totalBrewSec) * 100) : 0}%` }}
+        />
+      )}
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={lang === 'hu' ? recipe.nameHu : recipe.nameEn} tabIndex={-1} className="full outline-none w-full max-w-lg h-full flex flex-col gap-3 relative overflow-y-auto px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] *:shrink-0">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-900">
           <div className="flex-1 min-w-40">
@@ -341,7 +348,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
               <span>{!recipe.ownWaterTemp && (lang === 'hu' ? `Vízhőfok: ${tempDisplay}${tempHint}` : `Water: ${tempDisplay}${tempHint}`)}</span>
             </div>
 
-            <div className="flex flex-col gap-2.5 max-h-[52vh] overflow-y-auto pr-1">
+            <div className="flex flex-col gap-2.5">
               {steps.map((st, idx) => (
                 <div
                   key={idx}
@@ -394,13 +401,13 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
           </div>
         ) : (
           <>
-            <div className="flex flex-col items-center justify-center p-5 rounded-2xl bg-zinc-100 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/60 tabular-nums">
+            <div className="flex flex-col items-center justify-center py-4 tabular-nums">
               <div className="flex items-center gap-2 text-xs text-zinc-500 mb-1">
                 <Clock className="w-3.5 h-3.5" />
                 <span>{lang === 'hu' ? 'LÉPÉS' : 'STEP'}: {formatTime(stepEndSec - currentStep.timeSec)} · {lang === 'hu' ? 'ÖSSZ' : 'TOTAL'}: {formatTime(elapsedSec)} / {formatTime(totalBrewSec)}</span>
               </div>
 
-              <div className={`text-5xl sm:text-7xl font-bold tracking-tight tabular-nums py-2 ${getThemeText()}`}>
+              <div className={`text-8xl font-bold tracking-tighter tabular-nums py-2 ${getThemeText()}`}>
                 {formatTime(stepElapsedSec)}
               </div>
 
@@ -432,7 +439,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
 
             {/* Step Guide Card */}
             {currentStep && (
-              <div className="rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 p-4 flex flex-col gap-2">
+              <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between text-sm tabular-nums">
                   <span className="text-amber-800 dark:text-amber-400 font-semibold uppercase tracking-wider">
                     {t.step} {currentStepIndex + 1} / {steps.length}
@@ -467,7 +474,7 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
             )}
 
             {/* Control Action Buttons */}
-            <div className="grid grid-cols-4 gap-2 pt-2">
+            <div className="grid grid-cols-4 gap-2 pt-2 mt-auto">
               <button
                 type="button"
                 onClick={handlePrevStep}
@@ -483,8 +490,8 @@ export const BrewTimerModal: React.FC<BrewTimerModalProps> = ({
                 onClick={toggleRun}
                 className={`col-span-2 py-3 px-4 rounded-full tabular-nums font-bold text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer ${
                   isRunning
-                    ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950'
-                    : 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950'
+                    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                    : 'cta'
                 }`}
               >
                 {isRunning ? (

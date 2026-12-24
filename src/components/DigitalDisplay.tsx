@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowLeftRight, Play } from 'lucide-react';
+import { Keyboard, Minus, Plus } from 'lucide-react';
+import { Ruler } from './Ruler';
 import type { DisplayField, ThemeColor } from '../types/coffee';
 import { TRANSLATIONS } from '../data/translations';
 
@@ -9,8 +10,9 @@ interface DigitalDisplayProps {
   ratio: number;
   activeField: DisplayField;
   onSelectField: (field: DisplayField) => void;
-  onSwap: () => void;
-  onStart: () => void;
+  onOpenKeypad: () => void;
+  onNudgeRatio: (delta: number) => void;
+  onScrub: (value: number) => void;
   themeColor: ThemeColor;
   lang: 'hu' | 'en';
 }
@@ -21,8 +23,9 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
   ratio,
   activeField,
   onSelectField,
-  onSwap,
-  onStart,
+  onOpenKeypad,
+  onNudgeRatio,
+  onScrub,
   themeColor,
   lang,
 }) => {
@@ -64,35 +67,42 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
     return val;
   };
 
+  const nudge = 'min-h-11 min-w-14 flex items-center justify-center rounded-full bg-white/10 border border-white/10 text-zinc-200 cursor-pointer active:scale-95 transition-transform';
+
+  const press = (field: DisplayField) => (activeField === field ? onOpenKeypad() : onSelectField(field));
+
+  const readout = (val: string, active: boolean) => (
+    <div className="mt-1 flex items-baseline justify-end overflow-hidden tabular-nums">
+      <span
+        key={val}
+        className={`roll font-bold tracking-tighter tabular-nums ${val.length > 3 ? 'text-5xl' : 'text-6xl'} ${active ? styles.glow : 'text-zinc-300'}`}
+      >
+        {formatDisplay(val)}
+      </span>
+      <span className="ml-1 text-sm font-normal text-zinc-500">g</span>
+    </div>
+  );
+
+  const badge = (
+    <span className={`absolute top-2 right-2 rounded px-1.5 py-1 ${styles.badge}`}>
+      <Keyboard className="w-4 h-4" aria-hidden="true" />
+    </span>
+  );
+
   const heroTint = themeColor === 'amber' ? 'text-amber-500' : themeColor === 'emerald' ? 'text-emerald-500' : 'text-zinc-400';
 
   return (
     <div className={`hero w-full relative rounded-3xl p-3 sm:p-4 border ${heroTint}`}>
-      {/* Scale header bar: TARE / LED dots / Status */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 text-xs tracking-widest text-zinc-500 tabular-nums">
-        <span className="font-semibold text-zinc-300">1 : {ratio.toFixed(1)}</span>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={onSwap}
-            title={t.swap}
-            aria-label={t.swap}
-            className="flex items-center gap-1 px-3 min-h-11 rounded-full bg-white/10 border border-white/10 text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors active:scale-95 text-xs focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
-          >
-            <ArrowLeftRight className="w-3.5 h-3.5" />
-            <span className="font-medium">{t.swap}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onStart}
-            disabled={!(parseFloat(coffeeValue) > 0)}
-            aria-label={t.startTimer}
-            className="cta flex items-center gap-1 px-3 min-h-11 rounded-full font-bold active:scale-95 disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
-          >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            <span>{lang === 'hu' ? 'Indítás' : 'Start'}</span>
-          </button>
-        </div>
+      <div className="flex items-center justify-between gap-2 pb-2 tabular-nums">
+        <button type="button" onClick={() => onNudgeRatio(-0.5)} aria-label={lang === 'hu' ? 'Arány csökkentése (erősebb)' : 'Nudge ratio down (stronger)'} className={nudge}>
+          <Minus className="w-4 h-4" />
+        </button>
+        <span className="text-sm tracking-widest text-zinc-500 uppercase">
+          {t.ratio} <span className="ml-1 text-lg font-bold text-zinc-100">1:{ratio.toFixed(1)}</span>
+        </span>
+        <button type="button" onClick={() => onNudgeRatio(0.5)} aria-label={lang === 'hu' ? 'Arány növelése (lágyabb)' : 'Nudge ratio up (milder)'} className={nudge}>
+          <Plus className="w-4 h-4" />
+        </button>
       </div>
 
       {/* Main dual-readout display grid */}
@@ -100,76 +110,50 @@ export const DigitalDisplay: React.FC<DigitalDisplayProps> = ({
         {/* COFFEE FIELD */}
         <button
           type="button"
-          onClick={() => onSelectField('coffee')}
+          onClick={() => press('coffee')}
           aria-pressed={activeField === 'coffee'}
           aria-label={`${t.coffee}: ${formatDisplay(coffeeValue)} g`}
           className={`flex flex-col text-left p-3 rounded-2xl border transition-all duration-200 cursor-pointer relative overflow-hidden group focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
             activeField === 'coffee' ? styles.borderActive : styles.borderInactive
           }`}
         >
-          {/* Active indicator dot */}
-          {activeField === 'coffee' && (
-            <div className="absolute top-2 right-2 flex items-center gap-1">
-              <span className={`text-xs tabular-nums uppercase px-1.5 py-0.5 rounded font-semibold tracking-wider ${styles.badge}`}>
-                {lang === 'hu' ? 'Bevitel' : 'Input'}
-              </span>
-            </div>
-          )}
+          {activeField === 'coffee' && badge}
 
           <div className="text-xs tabular-nums font-medium tracking-widest text-zinc-400 mb-1 flex items-center justify-between">
             <span>{t.coffee}</span>
           </div>
 
-          <div className="mt-1 flex items-baseline justify-end overflow-hidden tabular-nums">
-            <span
-              className={`text-5xl font-bold tracking-tighter transition-all duration-150 tabular-nums ${
-                activeField === 'coffee' ? styles.glow : 'text-zinc-300 group-hover:text-zinc-100'
-              }`}
-            >
-              {formatDisplay(coffeeValue)}
-            </span>
-            <span className="ml-1 text-sm sm:text-base font-normal text-zinc-500">
-              g
-            </span>
-          </div>
+          {readout(coffeeValue, activeField === 'coffee')}
         </button>
 
         {/* WATER FIELD */}
         <button
           type="button"
-          onClick={() => onSelectField('water')}
+          onClick={() => press('water')}
           aria-pressed={activeField === 'water'}
           aria-label={`${t.water}: ${formatDisplay(waterValue)} g`}
           className={`flex flex-col text-left p-3 rounded-2xl border transition-all duration-200 cursor-pointer relative overflow-hidden group focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
             activeField === 'water' ? styles.borderActive : styles.borderInactive
           }`}
         >
-          {/* Active indicator dot */}
-          {activeField === 'water' && (
-            <div className="absolute top-2 right-2 flex items-center gap-1">
-              <span className={`text-xs tabular-nums uppercase px-1.5 py-0.5 rounded font-semibold tracking-wider ${styles.badge}`}>
-                {lang === 'hu' ? 'Bevitel' : 'Input'}
-              </span>
-            </div>
-          )}
+          {activeField === 'water' && badge}
 
           <div className="text-xs tabular-nums font-medium tracking-widest text-zinc-400 mb-1 flex items-center justify-between">
             <span>{t.water}</span>
           </div>
 
-          <div className="mt-1 flex items-baseline justify-end overflow-hidden tabular-nums">
-            <span
-              className={`text-5xl font-bold tracking-tighter transition-all duration-150 tabular-nums ${
-                activeField === 'water' ? styles.glow : 'text-zinc-300 group-hover:text-zinc-100'
-              }`}
-            >
-              {formatDisplay(waterValue)}
-            </span>
-            <span className="ml-1 text-sm sm:text-base font-normal text-zinc-500">
-              g
-            </span>
-          </div>
+          {readout(waterValue, activeField === 'water')}
         </button>
+      </div>
+
+      <div className="mt-2 text-zinc-300">
+        <Ruler
+          label={activeField === 'coffee' ? t.coffee : t.water}
+          value={parseFloat(activeField === 'coffee' ? coffeeValue : waterValue) || 0}
+          step={activeField === 'coffee' ? 0.5 : 5}
+          max={activeField === 'coffee' ? 500 : 5000}
+          onChange={onScrub}
+        />
       </div>
     </div>
   );

@@ -72,11 +72,13 @@ A kitchen-scale style **coffee ratio calculator** and **step-by-step brew timer*
 
 1. **Pick a brewer** with the tabs at the top: AeroPress, Moka, ColdBrew, or *More* for V60 and French press.
 2. **Pick a recipe** with the *Recipe* button. Tap the recipe name to read all its steps before you start.
-3. **Enter a dose.** Tap the digits on the keypad. The first digit you type replaces the current value.
-4. **Read the other side.** The water (or coffee) updates instantly. Press **Swap** to type the water instead and get the coffee dose.
-5. **Adjust the strength** with *Mild*, *Balanced*, *Strong* or *Concentrate*, or nudge the ratio by ±0.5.
-6. **Pick roast and grind** in the guide below the keypad.
-7. **Start the brew timer** and follow the steps.
+3. **Enter a dose.** Drag the ruler under the numbers like a scale beam, or tap the highlighted number to open the keypad. The first digit you type replaces the current value.
+4. **Read the other side.** The water (or coffee) updates instantly. Tap the water number first to set the water and get the coffee dose.
+5. **Adjust the strength** with *Mild*, *Balanced*, *Strong* or *Concentrate*, or nudge the ratio with the − and + buttons above the numbers.
+6. **Pick roast and grind** in the guide below the recipe.
+7. **Start the brew timer** with the floating button at the bottom and follow the steps on the full-screen timer.
+
+The app remembers your last recipe and dose. In the evening it offers a cold brew for the next day.
 
 ### Keypad and keyboard
 
@@ -172,7 +174,7 @@ Press **Start brew timer** to open the timer.
 
 <img src="docs/screenshots/grind-guide.jpg" alt="Grind guide" width="260" align="right">
 
-Below the keypad you find:
+The grind guide contains:
 
 - **Roast level and water temperature.**
 
@@ -333,6 +335,8 @@ src/
     BrewerPickerModal.tsx  extra brewers (V60, French press)
     DigitalDisplay.tsx     coffee and water display
     Keypad.tsx             on-screen keypad
+    KeypadSheet.tsx        bottom sheet that holds the keypad
+    Ruler.tsx              drag-to-set dose ruler
     MokaPotCupSelector.tsx moka cup sizes
     RoastGrindGuide.tsx    roast, temperature, grind and grinder setting guide
     SettingsModal.tsx      language, theme, grinder, units, sound, version

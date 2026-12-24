@@ -42,12 +42,12 @@ export const MokaPotCupSelector: React.FC<MokaPotCupSelectorProps> = ({
     }
   };
 
-  const cardBg = 'bg-white border-zinc-200 text-zinc-900 shadow-sm dark:bg-zinc-950/70 dark:border-zinc-800/80 dark:text-zinc-100 dark:shadow-none';
+  const cardBg = 'text-zinc-900 dark:text-zinc-100';
   const inactiveBtn = 'bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200 hover:border-zinc-300 dark:bg-zinc-900/90 dark:text-zinc-400 dark:hover:text-zinc-200 dark:border-zinc-800 dark:hover:border-zinc-700';
   const specsBoxBg = 'bg-zinc-50 border-zinc-200 dark:bg-zinc-900/60 dark:border-zinc-800/60';
 
   return (
-    <div className={`card w-full rounded-3xl border @container p-3.5 flex flex-col gap-3 transition-colors duration-200 ${cardBg}`}>
+    <div className={`w-full @container px-1 flex flex-col gap-3 transition-colors duration-200 ${cardBg}`}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-xs tabular-nums font-medium text-zinc-700 dark:text-zinc-300">
           <Flame className="w-4 h-4 text-amber-500" />
